@@ -32,7 +32,7 @@
   --radius-control:6px; --radius-panel:12px; --radius-tile:10px; --skew:-12deg;
   --ease:cubic-bezier(.2,.7,.2,1);
 }
-@media (prefers-color-scheme: dark){ :root{
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   color-scheme:dark;
   --bg:#0A0D10; --bg-deep:#050709; --surface:#12171C; --surface-2:#182027; --ink:#EEF3F6; --ink-muted:#95A1AC; --line:#232C35; --line-strong:#4B5763;
   --brand:#FF4D5E; --brand-ink:#FF8C97; --brand-soft:#3A1017;
@@ -42,6 +42,16 @@
   --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.85);
   --shadow-2:0 30px 80px -30px rgba(0,0,0,.95);
 }}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0A0D10; --bg-deep:#050709; --surface:#12171C; --surface-2:#182027; --ink:#EEF3F6; --ink-muted:#95A1AC; --line:#232C35; --line-strong:#4B5763;
+  --brand:#FF4D5E; --brand-ink:#FF8C97; --brand-soft:#3A1017;
+  --go:#3DDC84; --go-soft:#0E2E1D; --signal:#4CC2FF; --signal-soft:#0C2636; --label:#FFC233; --label-ink:#FFD878; --label-soft:#33270A;
+  --focus:#9C8CFF;
+  --monitor:#05070A; --monitor-2:#0E1318;
+  --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.85);
+  --shadow-2:0 30px 80px -30px rgba(0,0,0,.95);
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:var(--text-14)/1.55 var(--font-body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -86,6 +96,9 @@ body[data-view="call"] .onair{color:#fff;background:var(--brand);border-color:va
 body[data-view="call"] .onair i{animation:blink 1.2s steps(2) infinite}
 .icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface);color:var(--ink);transition:border-color 160ms,background-color 160ms}
 .icon-btn:hover{border-color:var(--ink)}
+.theme-dark{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .theme-dark{display:block}:root:not([data-theme="light"]) .theme-light{display:none}}
+:root[data-theme="dark"] .theme-dark{display:block}:root[data-theme="dark"] .theme-light{display:none}
 
 /* ---------- seat rail: five channels ---------- */
 .rail{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--space-3);padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:1px solid var(--line)}
@@ -321,6 +334,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-leave" viewBox="0 0 24 24"><path d="M3.5 14.5c5.2-4.7 11.8-4.7 17 0l-2.3 2.6-3.4-1.7v-2.6a13 13 0 0 0-5.6 0v2.6l-3.4 1.7z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -344,6 +359,10 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       </dl>
       <div class="mast-tools">
         <span class="onair" id="onair" aria-live="polite"><i></i><span id="onair-text">Off air</span></span>
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+          <svg class="i theme-light"><use href="#i-moon"/></svg>
+          <svg class="i theme-dark"><use href="#i-sun"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -482,6 +501,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   const MAX_SEATS = 5;
   const ICE_SERVERS = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   const NAME_KEY = "studio5.name";
+  const THEME_KEY = "studio5.theme";
   const BROADCAST = -1;
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -500,7 +520,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     roTime: $("#ro-time"), roSeats: $("#ro-seats"), roLinks: $("#ro-links"), roSignal: $("#ro-signal"), roSignalDot: $("#ro-signal-dot"), onairText: $("#onair-text"),
     kMic: $("#k-mic"), kCam: $("#k-cam"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
-    toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl")
+    toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme")
   };
 
   const state = {
@@ -546,6 +566,20 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     while (el.toasts.children.length > 3) el.toasts.firstElementChild.remove();
     setTimeout(() => { node.classList.add("is-leaving"); setTimeout(() => node.remove(), 220); }, 3200);
   }
+
+  /* ================= theme ================= */
+
+  function applyTheme(theme) {
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+  }
+  applyTheme(store.get(THEME_KEY));
+  el.theme.addEventListener("click", () => {
+    const current = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = current === "dark" ? "light" : "dark";
+    applyTheme(next);
+    store.set(THEME_KEY, next);
+  });
 
   /* ================= local media ================= */
 
