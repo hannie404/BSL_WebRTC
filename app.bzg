@@ -84,6 +84,23 @@ function rosterJSON(exceptId) {
     return "[" + out + "]";
 }
 
+// [1,0,1,0,0] seat occupancy, used by the lobby before joining
+function occupancyJSON() {
+    var out = "";
+    var i;
+    for (i = 0; i < MAX_PEERS; i++) {
+        if (i > 0) {
+            out = out + ",";
+        }
+        if (seats[i] == EMPTY) {
+            out = out + "0";
+        } else {
+            out = out + "1";
+        }
+    }
+    return "[" + out + "]";
+}
+
 function log(text) {
     print("[signal " + headcount() + "/" + MAX_PEERS + "] " + text);
 }
@@ -109,6 +126,9 @@ server.get = function (path, request) {
     if (path == "/") {
         server.addHeader("Cache-Control: no-store");
         server.sendFile("public/index.html");
+    } else if (path == "/room") {
+        server.addHeader("Cache-Control: no-store");
+        server.sendResponse("{\"peers\":" + headcount() + ",\"max\":" + MAX_PEERS + ",\"seats\":" + occupancyJSON() + "}", "application/json", 200);
     } else {
         server.sendResponse("Not found", "text/plain", 404);
     }
