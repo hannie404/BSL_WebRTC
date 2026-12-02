@@ -375,6 +375,12 @@ body[data-view="call"] .dock{display:flex}
 .switch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform 160ms var(--ease)}
 .switch[aria-checked="true"]{background:var(--go)}
 .switch[aria-checked="true"]::after{transform:translateX(20px)}
+.meter-row{display:flex;align-items:center;gap:var(--space-3);padding:10px 12px;border-radius:var(--radius-control);background:var(--monitor);color:var(--monitor-muted)}
+.meter-row .vu{height:18px;flex:1;grid-auto-columns:1fr}
+.meter-row .vu i{width:auto}
+.test-row{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.test-row .note{font-size:var(--text-12);color:var(--ink-muted)}
+.button.is-busy{border-color:var(--brand);color:var(--brand-ink)}
 @media (max-width:760px){
   .settings{width:100vw;height:100dvh;border-radius:0;border:0}
   .settings[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
@@ -445,6 +451,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
 </svg>
 
 <div class="app">
@@ -602,6 +610,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <nav class="set-nav" role="tablist" aria-label="Settings sections">
     <h2 id="settings-title">Settings</h2>
     <button class="set-tab" role="tab" type="button" data-tab="video" aria-selected="true"><svg class="i"><use href="#i-cam"/></svg>Video</button>
+    <button class="set-tab" role="tab" type="button" data-tab="audio" aria-selected="false"><svg class="i"><use href="#i-mic"/></svg>Audio</button>
     <p class="set-nav-foot">Saved on this device. Changes apply live, even mid-call.</p>
   </nav>
   <div class="set-main">
@@ -624,6 +633,34 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         </select></div></div>
         <div class="set-field" style="grid-column:1/-1">
           <div class="switch-row"><div><b>Mirror my video</b><small>Only flips your own preview. Everyone else sees you the right way round.</small></div><button class="switch" type="button" role="switch" id="sw-mirror" aria-checked="true" aria-label="Mirror my video"></button></div>
+        </div>
+      </section>
+
+      <section data-panel="audio" hidden style="display:grid;gap:var(--space-5)">
+        <div class="set-grid">
+          <div class="set-field"><span class="label">Microphone</span><div class="select"><select data-dev="audioinput" aria-label="Microphone"></select></div></div>
+          <div class="set-field" data-sink><span class="label">Speaker</span><div class="select"><select data-dev="audiooutput" aria-label="Speaker"></select></div></div>
+        </div>
+        <div class="set-field">
+          <span class="label">Input level</span>
+          <div class="meter-row"><svg class="i"><use href="#i-mic"/></svg><span class="vu" id="set-vu" aria-hidden="true"></span></div>
+        </div>
+        <div class="set-grid">
+          <div class="set-field">
+            <span class="label">Mic test</span>
+            <div class="test-row"><button class="button" type="button" id="mic-test"><svg class="i"><use href="#i-record"/></svg><span>Record 5 s and play back</span></button></div>
+            <span class="note" id="mic-test-note" style="font-size:var(--text-12);color:var(--ink-muted)">Say a few words; you'll hear yourself the way others do.</span>
+          </div>
+          <div class="set-field" data-sink-test>
+            <span class="label">Speaker test</span>
+            <div class="test-row"><button class="button" type="button" id="spk-test"><svg class="i"><use href="#i-play"/></svg><span>Play test sound</span></button></div>
+            <span class="note" style="font-size:var(--text-12);color:var(--ink-muted)">Plays a short chime on the speaker selected above.</span>
+          </div>
+        </div>
+        <div>
+          <div class="switch-row"><div><b>Echo cancellation</b><small>Stops others hearing themselves through your speakers.</small></div><button class="switch" type="button" role="switch" data-proc="ec" aria-checked="true" aria-label="Echo cancellation"></button></div>
+          <div class="switch-row"><div><b>Noise suppression</b><small>Filters fans, keyboards and room hum.</small></div><button class="switch" type="button" role="switch" data-proc="ns" aria-checked="true" aria-label="Noise suppression"></button></div>
+          <div class="switch-row"><div><b>Automatic gain</b><small>Keeps your voice at a steady volume.</small></div><button class="switch" type="button" role="switch" data-proc="agc" aria-checked="true" aria-label="Automatic gain"></button></div>
         </div>
       </section>
 
@@ -695,7 +732,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   };
 
   /* ---------- preferences (this device only) ---------- */
-  const prefs = Object.assign({ camId: "", micId: "", spkId: "", quality: "720", mirror: true }, store.json("studio5.prefs", {}));
+  const prefs = Object.assign({ camId: "", micId: "", spkId: "", quality: "720", mirror: true, ec: true, ns: true, agc: true }, store.json("studio5.prefs", {}));
   const savePrefs = () => store.set("studio5.prefs", JSON.stringify(prefs));
 
   const el = {
@@ -711,8 +748,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
     log: $("#log"), logList: $("#log-list"), scrim: $("#scrim"),
     toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme"),
-    settings: $("#settings"), setHeading: $("#set-heading"), setPreview: $("#set-preview"), setVideo: $("#set-video"), setEmpty: $("#set-empty"),
-    quality: $("#sel-quality"), mirror: $("#sw-mirror")
+    settings: $("#settings"), setHeading: $("#set-heading"), setPreview: $("#set-preview"), setVideo: $("#set-video"), setEmpty: $("#set-empty"), setVu: $("#set-vu"),
+    quality: $("#sel-quality"), mirror: $("#sw-mirror"), micTest: $("#mic-test"), micTestNote: $("#mic-test-note"), spkTest: $("#spk-test")
   };
 
   const state = {
@@ -838,17 +875,21 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const ctx = audioContext();
     if (!ctx || !track) return;
     try {
-      const source = ctx.createMediaStreamSource(new MediaStream([track]));
+      // your own mic is metered from a private always-on copy, so levels still show while muted
+      const tap = key === "self" ? track.clone() : null;
+      if (tap) tap.enabled = true;
+      const source = ctx.createMediaStreamSource(new MediaStream([tap || track]));
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 512;
       source.connect(analyser);
-      state.meters.set(key, { source, analyser, data: new Uint8Array(analyser.fftSize), level: 0, speaking: false, holdUntil: 0 });
+      state.meters.set(key, { source, analyser, tap, data: new Uint8Array(analyser.fftSize), level: 0, speaking: false, holdUntil: 0 });
     } catch (error) { console.warn("meter", error); }
   }
   function detachMeter(key) {
     const meter = state.meters.get(key);
     if (!meter) return;
     try { meter.source.disconnect(); } catch { /* already gone */ }
+    if (meter.tap) meter.tap.stop();
     state.meters.delete(key);
   }
   function paintVu(container, level) {
@@ -879,6 +920,12 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       }
       if (key === "self") {
         if (state.view === "lobby") paintVu(el.preVu, meter.level);
+        if (el.settings.open) {
+          // the settings meter shows the raw input even while muted, so you can test a muted mic
+          let raw = 0;
+          for (let i = 0; i < meter.data.length; i++) { const v = (meter.data[i] - 128) / 128; raw += v * v; }
+          paintVu(el.setVu, Math.min(1, Math.sqrt(raw / meter.data.length) * 5.5));
+        }
       }
     }
     if (state.view === "call") autoFeature(now);
@@ -886,6 +933,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     requestAnimationFrame(meterLoop);
   }
   fillVu(el.preVu, 12);
+  fillVu(el.setVu, 32);
   requestAnimationFrame(meterLoop);
 
   /* ================= devices ================= */
@@ -898,7 +946,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     return c;
   }
   function audioConstraints(withDevice = true) {
-    const c = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    const c = { echoCancellation: prefs.ec, noiseSuppression: prefs.ns, autoGainControl: prefs.agc };
     if (withDevice && prefs.micId) c.deviceId = { exact: prefs.micId };
     return c;
   }
@@ -939,7 +987,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     renderPreflight();
   }
   const sinkSupported = "setSinkId" in HTMLMediaElement.prototype;
-  if (!sinkSupported) $$("[data-sink]").forEach(n => n.hidden = true);
+  if (!sinkSupported) $$("[data-sink], [data-sink-test]").forEach(n => n.hidden = true);
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
 
   document.addEventListener("change", async event => {
@@ -954,6 +1002,15 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   el.quality.value = prefs.quality;
   el.quality.addEventListener("change", async () => { prefs.quality = el.quality.value; savePrefs(); await restartCamera(); });
   el.mirror.addEventListener("click", () => { prefs.mirror = !prefs.mirror; savePrefs(); applyMirror(); });
+  $$("[data-proc]").forEach(sw => {
+    sw.setAttribute("aria-checked", String(prefs[sw.dataset.proc]));
+    sw.addEventListener("click", async () => {
+      prefs[sw.dataset.proc] = !prefs[sw.dataset.proc];
+      sw.setAttribute("aria-checked", String(prefs[sw.dataset.proc]));
+      savePrefs();
+      await restartMic();
+    });
+  });
 
   function applySink() {
     if (!sinkSupported) return;
@@ -1117,6 +1174,55 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     await Promise.all(jobs);
   }
 
+  /* ================= mic + speaker tests ================= */
+
+  let micTesting = false;
+  el.micTest.addEventListener("click", async () => {
+    if (micTesting) return;
+    const track = micTrack();
+    if (!track) { el.micTestNote.textContent = "No microphone is open yet. Check your camera and mic first."; return; }
+    if (!window.MediaRecorder) { el.micTestNote.textContent = "This browser can't record a test."; return; }
+    micTesting = true;
+    const clone = track.clone();
+    clone.enabled = true;
+    const chunks = [];
+    const recorder = new MediaRecorder(new MediaStream([clone]));
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const label = el.micTest.querySelector("span");
+    el.micTest.classList.add("is-busy");
+    recorder.start();
+    for (let s = 5; s > 0; s--) { label.textContent = "Recording… " + s; await new Promise(r => setTimeout(r, 1000)); }
+    await new Promise(r => { recorder.onstop = r; recorder.stop(); });
+    clone.stop();
+    label.textContent = "Playing back…";
+    const audio = new Audio(URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType })));
+    if (sinkSupported && prefs.spkId) await audio.setSinkId(prefs.spkId).catch(() => {});
+    await audio.play().catch(() => {});
+    await new Promise(r => { audio.onended = r; setTimeout(r, 6500); });
+    URL.revokeObjectURL(audio.src);
+    label.textContent = "Record 5 s and play back";
+    el.micTest.classList.remove("is-busy");
+    el.micTestNote.textContent = "That's how you sound to everyone else. Too quiet? Try another mic or turn on automatic gain.";
+    micTesting = false;
+  });
+  el.spkTest.addEventListener("click", async () => {
+    const ctx = audioContext();
+    if (!ctx) return;
+    const out = ctx.createMediaStreamDestination();
+    const audio = new Audio();
+    audio.srcObject = out.stream;
+    if (sinkSupported && prefs.spkId) await audio.setSinkId(prefs.spkId).catch(() => {});
+    audio.play().catch(() => {});
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      const t = ctx.currentTime + i * .14;
+      osc.type = "triangle"; osc.frequency.value = f;
+      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(.22, t + .02); gain.gain.exponentialRampToValueAtTime(.001, t + .55);
+      osc.connect(gain).connect(out); osc.start(t); osc.stop(t + .6);
+    });
+    setTimeout(() => { audio.pause(); audio.srcObject = null; }, 1400);
+  });
+
   /* ================= settings dialog ================= */
 
   function openSettings(tab = "video") {
@@ -1127,7 +1233,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   function selectTab(tab) {
     $$(".set-tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
     $$("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tab);
-    el.setHeading.textContent = { video: "Video" }[tab];
+    el.setPreview.hidden = tab === "audio";
+    el.setHeading.textContent = { video: "Video", audio: "Audio" }[tab];
   }
   $$(".set-tab").forEach(t => t.addEventListener("click", () => selectTab(t.dataset.tab)));
   document.addEventListener("click", event => { const opener = event.target.closest("[data-open-settings]"); if (opener) openSettings(opener.dataset.openSettings); });
