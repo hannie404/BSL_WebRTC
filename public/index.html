@@ -322,6 +322,21 @@ body[data-view="call"] .dock{display:flex}
   .dock{gap:var(--space-2)}
 }
 
+/* ---------- signal log drawer ---------- */
+.log{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(420px,100vw);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-2);transform:translateX(105%);transition:transform 240ms var(--ease);padding-top:env(safe-area-inset-top)}
+.log.is-open{transform:none}
+.log-head{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border-bottom:1px solid var(--line)}
+.log-head h2{font-size:var(--text-22);font-style:italic;text-transform:uppercase;margin-right:auto}
+.log-list{list-style:none;margin:0;padding:var(--space-2) 0;overflow:auto;font:500 var(--text-12)/1.45 var(--font-mono)}
+.log-list li{display:grid;grid-template-columns:70px 18px minmax(0,1fr);gap:6px;padding:4px var(--space-4);border-bottom:1px dashed var(--line)}
+.log-list time{color:var(--ink-muted)}
+.log-list .dir{font-weight:700}
+.log-list .out .dir{color:var(--signal)}.log-list .in .dir{color:var(--go)}.log-list .sys .dir{color:var(--label-ink)}.log-list .err .dir,.log-list .err span{color:var(--brand-ink)}
+.log-list span{overflow-wrap:anywhere}
+.log-foot{padding:var(--space-3) var(--space-4);border-top:1px solid var(--line);font-size:var(--text-12);color:var(--ink-muted)}
+.scrim{position:fixed;inset:0;z-index:39;background:rgba(5,7,10,.4);opacity:0;pointer-events:none;transition:opacity 200ms}
+.scrim.is-open{opacity:1;pointer-events:auto}
+
 /* ---------- toasts ---------- */
 .toasts{position:fixed;z-index:50;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -494,6 +509,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="key" id="k-layout" type="button" aria-pressed="false" title="Spotlight layout (L)">
         <svg class="i"><use href="#i-spot"/></svg><span>Spotlight</span><kbd>L</kbd>
       </button>
+      <button class="key" id="k-log" type="button" aria-pressed="false" title="Signal log (G)">
+        <svg class="i"><use href="#i-log"/></svg><span>Log</span><kbd>G</kbd>
+      </button>
     </div>
     <div class="dock-end">
       <button class="leave" id="leave" type="button"><svg class="i"><use href="#i-leave"/></svg><span>Leave</span></button>
@@ -501,6 +519,16 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   </footer>
 </div>
 
+<div class="scrim" id="scrim"></div>
+<aside class="log" id="log" aria-label="Signal log" aria-hidden="true">
+  <div class="log-head">
+    <h2>Signal log</h2>
+    <button class="button" type="button" id="log-clear">Clear</button>
+    <button class="icon-btn" type="button" id="log-close" aria-label="Close signal log"><svg class="i"><use href="#i-close"/></svg></button>
+  </div>
+  <ol class="log-list" id="log-list"></ol>
+  <p class="log-foot"><b style="color:var(--signal)">↑</b> sent · <b style="color:var(--go)">↓</b> received over <code>wss://…/signal</code>. Media never touches the server.</p>
+</aside>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <template id="tile-tpl">
@@ -559,8 +587,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     roomCount: $("#room-count"), roomSeats: $("#room-seats"), roomNote: $("#room-note"), inviteUrl: $("#invite-url"),
     seats: $("#seats"), stage: $("#stage"),
     roTime: $("#ro-time"), roSeats: $("#ro-seats"), roLinks: $("#ro-links"), roSignal: $("#ro-signal"), roSignalDot: $("#ro-signal-dot"), onairText: $("#onair-text"),
-    kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kLayout: $("#k-layout"), leave: $("#leave"),
+    kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kLayout: $("#k-layout"), kLog: $("#k-log"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
+    log: $("#log"), logList: $("#log-list"), scrim: $("#scrim"),
     toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme")
   };
 
@@ -613,6 +642,43 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.toasts.append(node);
     while (el.toasts.children.length > 3) el.toasts.firstElementChild.remove();
     setTimeout(() => { node.classList.add("is-leaving"); setTimeout(() => node.remove(), 220); }, 3200);
+  }
+
+  /* ================= signal log ================= */
+
+  function log(dir, text) {
+    const li = document.createElement("li");
+    li.className = dir;
+    const time = document.createElement("time");
+    time.textContent = new Date().toLocaleTimeString([], { hour12: false });
+    const arrow = document.createElement("b");
+    arrow.className = "dir";
+    arrow.textContent = { out: "↑", in: "↓", sys: "•", err: "!" }[dir] || "•";
+    const span = document.createElement("span");
+    span.textContent = text;
+    li.append(time, arrow, span);
+    el.logList.append(li);
+    while (el.logList.children.length > 250) el.logList.firstElementChild.remove();
+    el.logList.scrollTop = el.logList.scrollHeight;
+  }
+  function describe(payload) {
+    if (payload.kind === "ice") {
+      const parts = payload.candidate && payload.candidate.candidate ? payload.candidate.candidate.split(" ") : [];
+      if (parts.length < 8) return "ice end-of-candidates";
+      // mask the address so screen recordings don't leak anyone's public IP
+      const masked = parts[4].includes(".") ? parts[4].split(".").slice(0, 2).join(".") + ".x.x" : parts[4].endsWith(".local") ? "mdns.local" : "ipv6";
+      return "ice " + parts[7] + " " + masked + " (" + parts[2].toLowerCase() + ")";
+    }
+    if (payload.kind === "offer" || payload.kind === "answer") return payload.kind + " (" + (payload.description.sdp || "").length + " B SDP)";
+    if (payload.kind === "hello") return "hello \"" + payload.name + "\"";
+    if (payload.kind === "state") return "state mic=" + (payload.mic ? "on" : "off") + " cam=" + (payload.cam ? "on" : "off") + (payload.share ? " share" : "");
+    return payload.kind || "message";
+  }
+  function setLog(open) {
+    el.log.classList.toggle("is-open", open);
+    el.scrim.classList.toggle("is-open", open);
+    el.log.setAttribute("aria-hidden", String(!open));
+    el.kLog.setAttribute("aria-pressed", String(open));
   }
 
   /* ================= theme ================= */
@@ -1092,6 +1158,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     pc.onconnectionstatechange = () => {
       if (peer.pc !== pc) return;
       const s = pc.connectionState;
+      log("sys", "link seat " + peer.seat + " → " + s);
       if (s === "connected") { peer.restarts = 0; toastOnce(peer, "Linked with " + peer.name); }
       if (s === "failed" && peer.initiator && peer.restarts < 3) {
         peer.restarts++;
@@ -1195,6 +1262,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const socket = state.socket;
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify(Object.assign({ to }, payload)));
+    log("out", (to === BROADCAST ? "all" : "seat " + ((state.peers.get(to) || {}).seat || "?")) + " · " + describe(payload));
   }
   function hello() { return { kind: "hello", name: state.name, mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()), share: Boolean(state.screen) }; }
   function broadcastState() {
@@ -1205,7 +1273,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   async function handle(text, session) {
     if (session !== state.session) return;
     let message;
-    try { message = JSON.parse(text); } catch { return; }
+    try { message = JSON.parse(text); } catch { log("err", "unreadable frame: " + String(text).slice(0, 60)); return; }
 
     if (message.from !== undefined) return handleRelay(message.from, message.msg || {});
 
@@ -1214,6 +1282,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         state.myId = message.id;
         state.mySeat = message.seat;
         if (!state.name) state.name = "Guest " + message.seat;
+        log("in", "welcome · you are seat " + message.seat + ", " + message.peers.length + " already here");
         enterCall();
         for (const p of message.peers) {
           const peer = ensurePeer(p.id, p.seat);
@@ -1224,27 +1293,33 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         break;
       }
       case "peer-joined": {
+        log("in", "peer-joined · seat " + message.seat);
         const peer = ensurePeer(message.id, message.seat);
         signal(peer.id, hello());
         toast("Seat " + message.seat + " is joining…", "info");
         break;
       }
       case "peer-left": {
+        log("in", "peer-left · seat " + message.seat);
         const peer = removePeer(message.id);
         toast((peer ? peer.name : "Seat " + message.seat) + " left the call", "bad");
         break;
       }
       case "full":
+        log("in", "full · " + message.max + " seats taken");
         endCall("Every seat is taken (" + message.max + " of " + message.max + "). Try again when someone leaves.");
         break;
       case "invalid-path":
         endCall("The server rejected the signaling path.");
         break;
+      default:
+        log("in", "unknown " + text.slice(0, 60));
     }
   }
 
   async function handleRelay(from, msg) {
     const peer = state.peers.get(from) || ensurePeer(from, null);
+    log("in", "seat " + (peer.seat || "?") + " · " + describe(msg));
     switch (msg.kind) {
       case "offer": return onOffer(peer, msg.description);
       case "answer": return onAnswer(peer, msg.description);
@@ -1285,16 +1360,22 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
 
     state.signal = "connecting";
     renderReadouts();
+    log("sys", "dialing " + location.host + "/signal");
     const socket = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/signal");
     state.socket = socket;
     socket.onopen = () => {
       if (session !== state.session) return;
       state.signal = "open";
       renderReadouts();
+      log("sys", "signal open");
     };
     socket.onmessage = event => {
-      state.queue = state.queue.then(() => handle(event.data, session)).catch(error => console.error("signaling", error));
+      state.queue = state.queue.then(() => handle(event.data, session)).catch(error => {
+        console.error("signaling", error);
+        log("err", error.message || String(error));
+      });
     };
+    socket.onerror = () => { if (session === state.session) log("err", "socket error"); };
     socket.onclose = () => {
       if (session !== state.session) return;
       state.signal = "lost";
@@ -1331,6 +1412,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     state.signal = message && /lost|reach|rejected/i.test(message) ? "lost" : "idle";
     el.body.dataset.view = "lobby";
     el.stage.replaceChildren();
+    setLog(false);
     syncLocalControls();
     showPreview();
     paintVu(el.preVu, 0);
@@ -1354,12 +1436,17 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (state.layout === "grid") state.pinned = null;
     applyLayout();
   });
+  el.kLog.addEventListener("click", () => setLog(!el.log.classList.contains("is-open")));
+  $("#log-close").addEventListener("click", () => setLog(false));
+  $("#log-clear").addEventListener("click", () => el.logList.replaceChildren());
+  el.scrim.addEventListener("click", () => setLog(false));
   document.addEventListener("click", event => {
     if (event.target.closest("[data-copy]")) copyInvite();
     if (state.audio && state.audio.state === "suspended") state.audio.resume().catch(() => {});
     for (const peer of state.peers.values()) if (peer.video.paused && peer.video.srcObject) peer.video.play().catch(() => {});
   });
   document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setLog(false);
     if (state.view !== "call" || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.closest("input, textarea, [contenteditable]")) return;
     const k = event.key.toLowerCase();
@@ -1367,6 +1454,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     else if (k === "v") el.kCam.click();
     else if (k === "s" && !el.kShare.hidden) el.kShare.click();
     else if (k === "l") el.kLayout.click();
+    else if (k === "g") el.kLog.click();
   });
   window.addEventListener("pagehide", () => { if (state.socket) state.socket.close(); });
 
