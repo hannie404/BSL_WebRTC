@@ -232,6 +232,7 @@ body[data-view="call"] .stage-wrap{display:block}
 .tile{position:relative;margin:0;border-radius:var(--radius-tile);background:var(--monitor-2);overflow:hidden;border:1px solid var(--monitor-line);color:var(--monitor-ink);transition:border-color 160ms,box-shadow 160ms;container-type:size}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--monitor-2)}
 .tile.is-self video{transform:scaleX(-1)}
+.tile.is-sharing video{object-fit:contain;transform:none}
 .tile.is-fit video{object-fit:contain}
 .tile.is-live{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
 .tile-off{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:var(--space-3);background:radial-gradient(120% 90% at 50% 40%,var(--monitor-2),var(--monitor));z-index:1}
@@ -246,6 +247,8 @@ body[data-view="call"] .stage-wrap{display:block}
 .tile.is-linked .chan .tally{background:var(--go);border-color:var(--go)}
 .tile.is-linking .chan .tally{background:var(--label);border-color:var(--label);animation:blink 1s steps(2) infinite}
 .tile.is-live .chan .tally{background:var(--brand);border-color:var(--brand)}
+.share-tag{display:none;height:24px;align-items:center;padding:0 8px;font:700 var(--text-10)/1 var(--font-mono);letter-spacing:.12em;background:var(--signal);color:#04121b;border-radius:4px}
+.tile.is-sharing .share-tag{display:inline-flex}
 .tile-btn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:5px;background:rgba(0,0,0,.55);color:#fff;opacity:0;transition:opacity 160ms,background-color 160ms}
 .tile:hover .tile-btn,.tile-btn:focus-visible,.tile-btn[aria-pressed="true"]{opacity:1}
 .tile-btn[aria-pressed="true"]{background:var(--brand)}
@@ -350,6 +353,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 9.5V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.6 2.5M5 11a7 7 0 0 0 11.2 5.6M19 11a7 7 0 0 1-.6 2.8M12 18v3M9 21h6M3 3l18 18"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></symbol>
   <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M10 6h3.5a2 2 0 0 1 2 2v3.5l6-4.5v10M15.5 15.5V16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M3 3l18 18"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 13.5V8M9.5 10.5 12 8l2.5 2.5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
   <symbol id="i-spot" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><rect x="17.5" y="4" width="4" height="4.5" rx="1"/><rect x="17.5" y="9.75" width="4" height="4.5" rx="1"/><rect x="17.5" y="15.5" width="4" height="4.5" rx="1"/></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/></symbol>
@@ -481,6 +485,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="key" id="k-cam" type="button" aria-pressed="true" data-flip title="Camera (V)">
         <svg class="i on"><use href="#i-cam"/></svg><svg class="i off"><use href="#i-cam-off"/></svg><span>Camera</span><kbd>V</kbd>
       </button>
+      <button class="key" id="k-share" type="button" aria-pressed="false" title="Share screen (S)">
+        <svg class="i"><use href="#i-screen"/></svg><span>Share</span><kbd>S</kbd>
+      </button>
       <span class="key-sep" aria-hidden="true"></span>
       <button class="key" id="k-layout" type="button" aria-pressed="false" title="Spotlight layout (L)">
         <svg class="i"><use href="#i-spot"/></svg><span>Spotlight</span><kbd>L</kbd>
@@ -502,6 +509,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     <div class="tile-cover"><b>Patching</b><small></small><span class="sweep"></span></div>
     <div class="tile-top">
       <span class="chan"><i class="tally"></i><span class="chan-no"></span></span>
+      <span class="share-tag">Screen</span>
       <button class="tile-btn" type="button" data-act="fit" aria-pressed="false" aria-label="Fit video"><svg class="i"><use href="#i-fit"/></svg></button>
       <button class="tile-btn" type="button" data-act="pin" aria-pressed="false" aria-label="Spotlight this person"><svg class="i"><use href="#i-pin"/></svg></button>
     </div>
@@ -548,7 +556,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     roomCount: $("#room-count"), roomSeats: $("#room-seats"), roomNote: $("#room-note"), inviteUrl: $("#invite-url"),
     seats: $("#seats"), stage: $("#stage"),
     roTime: $("#ro-time"), roSeats: $("#ro-seats"), roLinks: $("#ro-links"), roSignal: $("#ro-signal"), roSignalDot: $("#ro-signal-dot"), onairText: $("#onair-text"),
-    kMic: $("#k-mic"), kCam: $("#k-cam"), kLayout: $("#k-layout"), leave: $("#leave"),
+    kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kLayout: $("#k-layout"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
     toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme")
   };
@@ -564,6 +572,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     mic: true,
     cam: true,
     local: null,          // MediaStream: mic + camera
+    screen: null,         // MediaStreamTrack while sharing
     self: null,           // local tile record
     peers: new Map(),     // id -> peer record
     layout: "grid",
@@ -722,10 +731,12 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   }
   function micTrack() { return state.local ? state.local.getAudioTracks()[0] || null : null; }
   function camTrack() { return state.local ? state.local.getVideoTracks()[0] || null : null; }
-  function outgoing(kind) { return kind === "audio" ? micTrack() : camTrack(); }
+  function outgoing(kind) { return kind === "audio" ? micTrack() : (state.screen || camTrack()); }
   function stopLocal() {
     if (state.local) state.local.getTracks().forEach(t => t.stop());
+    if (state.screen) state.screen.stop();
     state.local = null;
+    state.screen = null;
     detachMeter("self");
   }
 
@@ -747,7 +758,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.preCam.setAttribute("aria-pressed", String(state.cam));
     el.kMic.setAttribute("aria-pressed", String(state.mic && hasMic));
     el.kMic.disabled = !hasMic;
-    el.kCam.setAttribute("aria-pressed", String(state.cam));
+    el.kCam.setAttribute("aria-pressed", String(state.cam || Boolean(state.screen)));
+    el.kShare.setAttribute("aria-pressed", String(Boolean(state.screen)));
+    el.kShare.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
   }
 
   async function setMic(on) {
@@ -774,9 +787,35 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       const track = camTrack();
       if (track) { track.stop(); state.local.removeTrack(track); }
     }
-    await replaceVideo(camTrack());
+    if (!state.screen) await replaceVideo(camTrack());
     syncLocalControls();
     showPreview();
+    updateSelfTile();
+    broadcastState();
+  }
+  async function toggleShare() {
+    if (state.screen) return stopShare();
+    try {
+      const display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } }, audio: false });
+      const track = display.getVideoTracks()[0];
+      if (!track) return;
+      state.screen = track;
+      track.addEventListener("ended", () => { if (state.screen === track) stopShare(); });
+      await replaceVideo(track);
+      syncLocalControls();
+      updateSelfTile();
+      broadcastState();
+      toast("You're sharing your screen", "info");
+    } catch (error) {
+      if (error && error.name !== "NotAllowedError") toast("Screen share failed", "bad");
+    }
+  }
+  async function stopShare() {
+    const track = state.screen;
+    state.screen = null;
+    if (track) track.stop();
+    await replaceVideo(camTrack());
+    syncLocalControls();
     updateSelfTile();
     broadcastState();
   }
@@ -858,6 +897,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     tile.querySelector(".mono-mark span").textContent = initials(record.name || "Guest");
     tile.classList.toggle("is-camoff", !opts.video);
     tile.classList.toggle("is-micoff", !opts.mic);
+    tile.classList.toggle("is-sharing", Boolean(opts.share));
     tile.querySelector(".tile-off small").textContent = opts.offText || "Camera off";
     tile.setAttribute("aria-label", (record.name || "Guest") + ", seat " + (record.seat || "?") + (opts.mic ? "" : ", muted"));
   }
@@ -866,10 +906,10 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (!self) return;
     self.name = state.name;
     self.seat = state.mySeat;
-    const showing = state.local;
+    const showing = state.screen ? new MediaStream([state.screen]) : state.local;
     if (self.video.srcObject !== showing) self.video.srcObject = showing;
     self.tile.classList.add("is-self", "is-linked");
-    paintTile(self, { role: "You", video: Boolean(camTrack()), mic: state.mic && Boolean(micTrack()), offText: camTrack() ? "Camera off" : (state.cam ? "No camera" : "Camera off") });
+    paintTile(self, { role: "You", video: Boolean(state.screen || camTrack()), mic: state.mic && Boolean(micTrack()), share: Boolean(state.screen), offText: camTrack() || state.screen ? "Camera off" : (state.cam ? "No camera" : "Camera off") });
     el.meMark.textContent = initials(state.name);
     el.meName.textContent = state.name;
     el.meSeat.textContent = "Seat " + (state.mySeat || "–") + " · CAM " + (state.mySeat || "–");
@@ -879,7 +919,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const linked = conn === "connected";
     const failed = conn === "failed";
     const hasVideo = peer.stream.getVideoTracks().some(t => t.readyState === "live" && !t.muted);
-    paintTile(peer, { role: "Seat " + (peer.seat || "?"), video: linked && hasVideo && peer.cam, mic: peer.mic });
+    paintTile(peer, { role: "Seat " + (peer.seat || "?"), video: linked && hasVideo && (peer.cam || peer.share), mic: peer.mic, share: peer.share });
     peer.tile.classList.toggle("is-linked", linked);
     peer.tile.classList.toggle("is-linking", !linked && !failed);
     peer.tile.classList.toggle("is-failed", failed);
@@ -998,7 +1038,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   function ensurePeer(id, seat) {
     let peer = state.peers.get(id);
     if (!peer) {
-      peer = { key: id, id, seat, name: "Seat " + (seat || "?"), mic: true, cam: true, pc: null, senders: {}, stream: new MediaStream(), pending: [], initiator: false, restarts: 0 };
+      peer = { key: id, id, seat, name: "Seat " + (seat || "?"), mic: true, cam: true, share: false, pc: null, senders: {}, stream: new MediaStream(), pending: [], initiator: false, restarts: 0 };
       makeTile(peer);
       peer.video.srcObject = peer.stream;
       state.peers.set(id, peer);
@@ -1130,10 +1170,10 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify(Object.assign({ to }, payload)));
   }
-  function hello() { return { kind: "hello", name: state.name, mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()) }; }
+  function hello() { return { kind: "hello", name: state.name, mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()), share: Boolean(state.screen) }; }
   function broadcastState() {
     if (state.view !== "call") return;
-    signal(BROADCAST, { kind: "state", mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()) });
+    signal(BROADCAST, { kind: "state", mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()), share: Boolean(state.screen) });
   }
 
   async function handle(text, session) {
@@ -1190,6 +1230,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       case "state":
         peer.mic = msg.mic !== false;
         peer.cam = msg.cam !== false;
+        peer.share = Boolean(msg.share);
         updatePeerTile(peer);
         renderSeats();
         return;
@@ -1280,7 +1321,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   el.form.addEventListener("submit", event => { event.preventDefault(); join(); });
   el.leave.addEventListener("click", () => { endCall(""); toast("You left the call", "info"); });
   el.kMic.addEventListener("click", () => setMic(!state.mic));
-  el.kCam.addEventListener("click", () => setCam(!state.cam));
+  el.kCam.addEventListener("click", () => { if (state.screen) stopShare(); else setCam(!state.cam); });
+  el.kShare.addEventListener("click", toggleShare);
   el.kLayout.addEventListener("click", () => {
     state.layout = state.layout === "spotlight" ? "grid" : "spotlight";
     if (state.layout === "grid") state.pinned = null;
@@ -1297,6 +1339,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const k = event.key.toLowerCase();
     if (k === "m") el.kMic.click();
     else if (k === "v") el.kCam.click();
+    else if (k === "s" && !el.kShare.hidden) el.kShare.click();
     else if (k === "l") el.kLayout.click();
   });
   window.addEventListener("pagehide", () => { if (state.socket) state.socket.close(); });
