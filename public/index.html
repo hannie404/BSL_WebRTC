@@ -156,6 +156,8 @@ body[data-view="call"] .lobby{display:none}
 .nosig-card p{font-size:var(--text-13);color:#cfd6dc;line-height:1.45}
 .white-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:var(--radius-control);background:#fff;color:#0E1317;font-weight:700;font-size:var(--text-14);margin-top:4px}
 .white-btn:hover{background:#e6ebf0}
+.mon-chip{position:absolute;z-index:3;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;font:700 var(--text-11)/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mon-chip svg.i{width:14px;height:14px}
 .monitor-desk{display:grid;gap:10px;padding:var(--space-3) var(--space-4) var(--space-4);color:var(--monitor-ink);border-top:1px solid var(--monitor-line)}
 .desk-row{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
 .desk-row .grow{flex:1}
@@ -164,6 +166,7 @@ body[data-view="call"] .lobby{display:none}
 .toggle[aria-pressed="false"][data-flip]{background:var(--brand);border-color:var(--brand);color:#fff}
 .toggle:disabled{opacity:.45}
 .toggle .off{display:none}.toggle[aria-pressed="false"][data-flip] .on{display:none}.toggle[aria-pressed="false"][data-flip] .off{display:block}
+.toggle.is-fx-on{border-color:var(--signal);color:var(--signal)}
 .vu-wrap{display:inline-flex;align-items:center;gap:10px;color:var(--monitor-muted)}
 .vu-wrap .label{color:var(--monitor-muted)}
 .devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
@@ -381,6 +384,23 @@ body[data-view="call"] .dock{display:flex}
 .test-row{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
 .test-row .note{font-size:var(--text-12);color:var(--ink-muted)}
 .button.is-busy{border-color:var(--brand);color:var(--brand-ink)}
+.fx-group{display:grid;gap:10px}
+.fx-group h4{margin:0}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.fx{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);transition:border-color 160ms,transform 160ms,box-shadow 160ms}
+.fx:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.fx[aria-pressed="true"]{border-color:var(--brand);box-shadow:3px 3px 0 var(--brand)}
+.fx canvas,.fx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fx-name{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font:600 var(--text-11)/1.1 var(--font-body);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-icon{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:4px;font-size:var(--text-12);font-weight:600;color:var(--ink-muted)}
+.fx-icon svg.i{width:24px;height:24px}
+.fx-blur{background:radial-gradient(60% 70% at 50% 60%,#8aa2b5,#3d5266);}
+.fx-blur::before{content:"";position:absolute;left:50%;top:28%;width:28%;aspect-ratio:1;border-radius:50%;background:#e7d2c1;transform:translateX(-50%)}
+.fx-blur::after{content:"";position:absolute;left:50%;bottom:-10%;width:52%;height:42%;border-radius:50% 50% 0 0;background:#2d3b48;transform:translateX(-50%)}
+.fx-blur.soft{filter:saturate(.8)}
+.fx-blur .fx-name{z-index:1}
+.fx-status{display:flex;align-items:center;gap:8px;font-size:var(--text-12);color:var(--ink-muted);min-height:18px}
+.fx-status.is-bad{color:var(--brand-ink)}
 @media (max-width:760px){
   .settings{width:100vw;height:100dvh;border-radius:0;border:0}
   .settings[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
@@ -441,6 +461,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M10 6h3.5a2 2 0 0 1 2 2v3.5l6-4.5v10M15.5 15.5V16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M3 3l18 18"/></symbol>
   <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 13.5V8M9.5 10.5 12 8l2.5 2.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.8 4.7 4.7 1.8-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-spot" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><rect x="17.5" y="4" width="4" height="4.5" rx="1"/><rect x="17.5" y="9.75" width="4" height="4.5" rx="1"/><rect x="17.5" y="15.5" width="4" height="4.5" rx="1"/></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/></symbol>
@@ -451,6 +472,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
   <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
 </svg>
@@ -496,7 +519,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
           <span class="eyebrow">Green room · no login</span>
           <h1 id="lobby-title">Five seats. One room. <em>Go live.</em></h1>
         </div>
-        <p class="lede">Pick a call sign, check your camera and mic, then take a seat. Video and audio travel straight between browsers; the BSL server only makes the introductions.</p>
+        <p class="lede">Pick a call sign, check your camera, mic and background, then take a seat. Video and audio travel straight between browsers; the BSL server only makes the introductions.</p>
       </div>
 
       <div class="monitor">
@@ -510,6 +533,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
               <button class="white-btn" id="preview-start" type="button"><svg class="i"><use href="#i-cam"/></svg>Check camera &amp; mic</button>
             </div>
           </div>
+          <span class="mon-chip" id="fx-chip" hidden><svg class="i"><use href="#i-spark"/></svg><span></span></span>
           <span class="safe" aria-hidden="true"><i></i></span>
         </div>
         <div class="monitor-desk">
@@ -519,6 +543,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
             </button>
             <button class="toggle" id="pre-cam" type="button" aria-pressed="true" data-flip aria-label="Camera">
               <svg class="i on"><use href="#i-cam"/></svg><svg class="i off"><use href="#i-cam-off"/></svg><span>Camera</span>
+            </button>
+            <button class="toggle" id="pre-fx" type="button" data-open-settings="bg">
+              <svg class="i"><use href="#i-spark"/></svg><span>Background</span>
             </button>
             <span class="grow"></span>
             <span class="vu-wrap"><span class="label">Mic level</span><span class="vu" id="pre-vu" aria-hidden="true"></span></span>
@@ -544,6 +571,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         <ul class="preflight" aria-label="Pre-flight check">
           <li id="pf-cam"><span class="ck"></span><span class="k">Camera</span><span class="v">–</span></li>
           <li id="pf-mic"><span class="ck"></span><span class="k">Mic</span><span class="v">–</span></li>
+          <li id="pf-bg"><span class="ck"></span><span class="k">Background</span><span class="v">–</span></li>
         </ul>
         <div class="room" aria-live="polite">
           <div class="room-count"><span id="room-count">0</span><small>/5</small></div>
@@ -588,6 +616,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="key" id="k-share" type="button" aria-pressed="false" title="Share screen (S)">
         <svg class="i"><use href="#i-screen"/></svg><span>Share</span><kbd>S</kbd>
       </button>
+      <button class="key" id="k-fx" type="button" aria-pressed="false" title="Background (B)" data-open-settings="bg">
+        <svg class="i"><use href="#i-spark"/></svg><span>Effects</span><kbd>B</kbd>
+      </button>
       <span class="key-sep" aria-hidden="true"></span>
       <button class="key opt" id="k-layout" type="button" aria-pressed="false" title="Spotlight layout (L)">
         <svg class="i"><use href="#i-spot"/></svg><span>Spotlight</span><kbd>L</kbd>
@@ -611,6 +642,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     <h2 id="settings-title">Settings</h2>
     <button class="set-tab" role="tab" type="button" data-tab="video" aria-selected="true"><svg class="i"><use href="#i-cam"/></svg>Video</button>
     <button class="set-tab" role="tab" type="button" data-tab="audio" aria-selected="false"><svg class="i"><use href="#i-mic"/></svg>Audio</button>
+    <button class="set-tab" role="tab" type="button" data-tab="bg" aria-selected="false"><svg class="i"><use href="#i-spark"/></svg>Background</button>
     <p class="set-nav-foot">Saved on this device. Changes apply live, even mid-call.</p>
   </nav>
   <div class="set-main">
@@ -622,7 +654,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <div class="set-preview" id="set-preview">
         <video id="set-video" class="mirrorable" autoplay muted playsinline></video>
         <div class="bars"><i></i><i></i><i></i></div>
-        <div class="nosig" id="set-empty"><div class="nosig-card"><b>Camera off</b><p>Turn your camera on to preview your video.</p><button class="white-btn" type="button" id="set-cam-on"><svg class="i"><use href="#i-cam"/></svg>Turn camera on</button></div></div>
+        <div class="nosig" id="set-empty"><div class="nosig-card"><b>Camera off</b><p>Turn your camera on to preview your video and background.</p><button class="white-btn" type="button" id="set-cam-on"><svg class="i"><use href="#i-cam"/></svg>Turn camera on</button></div></div>
         <span class="safe" aria-hidden="true"><i></i></span>
       </div>
 
@@ -664,6 +696,14 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         </div>
       </section>
 
+      <section data-panel="bg" hidden style="display:grid;gap:var(--space-5)">
+        <p class="fx-status" id="fx-status" role="status">Backgrounds are processed on your device; only the finished video is sent.</p>
+        <div class="fx-group"><span class="label">Off &amp; blur</span><div class="fx-grid" id="fx-basic"></div></div>
+        <div class="fx-group"><span class="label">Solid colours</span><div class="fx-grid" id="fx-solid"></div></div>
+        <div class="fx-group"><span class="label">Pictures</span><div class="fx-grid" id="fx-picture"></div></div>
+        <div class="fx-group"><span class="label">Animated</span><div class="fx-grid" id="fx-anim"></div></div>
+        <input type="file" id="fx-file" accept="image/*" hidden>
+      </section>
     </div>
   </div>
 </dialog>
@@ -722,6 +762,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   const ICE_SERVERS = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   const BROADCAST = -1;
   const RESYNC = -2;
+  const MP_VERSION = "0.10.21";
+  const MP_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION;
+  const SEG_MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -732,24 +775,25 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   };
 
   /* ---------- preferences (this device only) ---------- */
-  const prefs = Object.assign({ camId: "", micId: "", spkId: "", quality: "720", mirror: true, ec: true, ns: true, agc: true }, store.json("studio5.prefs", {}));
+  const prefs = Object.assign({ camId: "", micId: "", spkId: "", quality: "720", mirror: true, ec: true, ns: true, agc: true, bg: { type: "none" } }, store.json("studio5.prefs", {}));
   const savePrefs = () => store.set("studio5.prefs", JSON.stringify(prefs));
 
   const el = {
     body: document.body,
     preview: $("#preview"), previewBars: $("#preview-bars"), previewEmpty: $("#preview-empty"), previewTitle: $("#preview-title"), previewNote: $("#preview-note"), previewStart: $("#preview-start"),
-    preMic: $("#pre-mic"), preCam: $("#pre-cam"), preVu: $("#pre-vu"),
+    preMic: $("#pre-mic"), preCam: $("#pre-cam"), preFx: $("#pre-fx"), preVu: $("#pre-vu"), fxChip: $("#fx-chip"),
     form: $("#join-form"), name: $("#name"), join: $("#join"), alert: $("#lobby-alert"), alertText: $("#lobby-alert-text"), fullStamp: $("#full-stamp"),
     roomCount: $("#room-count"), roomSeats: $("#room-seats"), roomNote: $("#room-note"), inviteUrl: $("#invite-url"),
-    pfCam: $("#pf-cam"), pfMic: $("#pf-mic"),
+    pfCam: $("#pf-cam"), pfMic: $("#pf-mic"), pfBg: $("#pf-bg"),
     seats: $("#seats"), stage: $("#stage"),
     roTime: $("#ro-time"), roSeats: $("#ro-seats"), roLinks: $("#ro-links"), roSignal: $("#ro-signal"), roSignalDot: $("#ro-signal-dot"), onairText: $("#onair-text"),
-    kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kLayout: $("#k-layout"), kLog: $("#k-log"), leave: $("#leave"),
+    kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kFx: $("#k-fx"), kLayout: $("#k-layout"), kLog: $("#k-log"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
     log: $("#log"), logList: $("#log-list"), scrim: $("#scrim"),
     toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme"),
     settings: $("#settings"), setHeading: $("#set-heading"), setPreview: $("#set-preview"), setVideo: $("#set-video"), setEmpty: $("#set-empty"), setVu: $("#set-vu"),
-    quality: $("#sel-quality"), mirror: $("#sw-mirror"), micTest: $("#mic-test"), micTestNote: $("#mic-test-note"), spkTest: $("#spk-test")
+    quality: $("#sel-quality"), mirror: $("#sw-mirror"), micTest: $("#mic-test"), micTestNote: $("#mic-test-note"), spkTest: $("#spk-test"),
+    fxStatus: $("#fx-status"), fxFile: $("#fx-file")
   };
 
   const state = {
@@ -1037,6 +1081,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (audio) { audio.enabled = state.mic; state.local.addTrack(audio); attachMeter("self", audio); }
     if (video) state.local.addTrack(video);
     if (state.cam && !rawCam()) state.cam = false;
+    await fxSync();
     syncLocalControls();
     showPreview();
     refreshDevices();
@@ -1044,13 +1089,15 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   }
   function micTrack() { return state.local ? state.local.getAudioTracks()[0] || null : null; }
   function rawCam() { return state.local ? state.local.getVideoTracks()[0] || null : null; }
-  function camTrack() { return rawCam(); }
+  // what leaves this browser as "camera": the effects canvas when a background is on, otherwise the raw camera
+  function camTrack() { const raw = rawCam(); return raw ? (fx.track && fx.active ? fx.track : raw) : null; }
   function outgoing(kind) { return kind === "audio" ? micTrack() : (state.screen || camTrack()); }
   function stopLocal() {
     if (state.local) state.local.getTracks().forEach(t => t.stop());
     if (state.screen) state.screen.stop();
     state.local = null;
     state.screen = null;
+    fxStop();
     detachMeter("self");
     state.views.clear();
   }
@@ -1079,6 +1126,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.kCam.setAttribute("aria-pressed", String(state.cam || Boolean(state.screen)));
     el.kShare.setAttribute("aria-pressed", String(Boolean(state.screen)));
     el.kShare.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    const fxOn = prefs.bg.type !== "none";
+    el.kFx.setAttribute("aria-pressed", String(fxOn));
+    el.preFx.classList.toggle("is-fx-on", fxOn);
     renderPreflight();
   }
   function renderPreflight() {
@@ -1091,6 +1141,10 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const cam = label("videoinput"), mic = label("audioinput");
     set(el.pfCam, cam ? "ok" : (state.local ? "warn" : ""), cam || (state.local ? (state.cam ? "Not found" : "Off") : "Not checked yet"));
     set(el.pfMic, mic ? (state.mic ? "ok" : "warn") : (state.local ? "warn" : ""), mic ? (state.mic ? mic : "Muted · " + mic) : (state.local ? "Not found" : "Not checked yet"));
+    const bgName = fxName(prefs.bg);
+    set(el.pfBg, prefs.bg.type === "none" ? "" : (fx.failed ? "warn" : "ok"), fx.failed && prefs.bg.type !== "none" ? bgName + " · unavailable offline" : bgName);
+    el.fxChip.hidden = prefs.bg.type === "none" || !rawCam();
+    el.fxChip.querySelector("span").textContent = bgName;
   }
 
   async function restartCamera() {
@@ -1100,6 +1154,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const old = rawCam();
     state.local.removeTrack(old); old.stop();
     state.local.addTrack(next);
+    await fxSync();
     if (!state.screen) await replaceVideo(camTrack());
     showPreview(); updateSelfTile(); refreshDevices();
   }
@@ -1138,6 +1193,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       const track = rawCam();
       if (track) { track.stop(); state.local.removeTrack(track); }
     }
+    await fxSync();
     if (!state.screen) await replaceVideo(camTrack());
     syncLocalControls();
     showPreview();
@@ -1223,18 +1279,408 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     setTimeout(() => { audio.pause(); audio.srcObject = null; }, 1400);
   });
 
+  /* ================= background effects ================= */
+
+  // seeded random so drawn scenes look the same every time
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function vgrad(ctx, h, stops) { const g = ctx.createLinearGradient(0, 0, 0, h); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
+
+  const SOLIDS = [
+    { id: "ink", name: "Studio black", color: "#0E1317" }, { id: "slate", name: "Slate", color: "#2F3A46" },
+    { id: "tally", name: "Tally red", color: "#A3162A" }, { id: "teal", name: "Deep teal", color: "#0F5F63" },
+    { id: "sand", name: "Sand", color: "#D9C7A6" }, { id: "paper", name: "Paper", color: "#EEF0F3" }
+  ];
+
+  const PICTURES = [
+    { id: "studio", name: "Studio set", draw(c, w, h) {
+      c.fillStyle = vgrad(c, h, [[0, "#151b22"], [1, "#07090c"]]); c.fillRect(0, 0, w, h);
+      c.save(); c.translate(w * .55, 0); c.transform(1, 0, -.21, 1, 0, 0);
+      for (let i = 0; i < 18; i++) { c.fillStyle = "rgba(255,77,94," + (.05 + (i % 3) * .02) + ")"; c.fillRect(i * w * .035, 0, w * .006, h); }
+      c.restore();
+      [[.22, .1, "rgba(76,194,255,.22)"], [.78, .05, "rgba(255,77,94,.20)"]].forEach(([x, y, col]) => {
+        const g = c.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * .5); g.addColorStop(0, col); g.addColorStop(1, "transparent"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      });
+      c.fillStyle = vgrad(c, h, [[0, "rgba(0,0,0,0)"], [.72, "rgba(0,0,0,0)"], [.72, "#0d1217"], [1, "#05070a"]]); c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = Math.max(1, w / 900);
+      for (let i = -10; i <= 10; i++) { c.beginPath(); c.moveTo(w / 2 + i * w * .02, h * .72); c.lineTo(w / 2 + i * w * .14, h); c.stroke(); }
+      const r = h * .012; c.fillStyle = "#ff4d5e";
+      for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(w * .86 + (i % 3) * r * 3.2 + (i > 2 ? r * 1.6 : 0), h * .14 + (i > 2 ? r * 3 : 0), r, 0, 7); c.fill(); }
+    } },
+    { id: "dunes", name: "Dusk dunes", draw(c, w, h) {
+      c.fillStyle = vgrad(c, h, [[0, "#2a2b63"], [.45, "#b85a7b"], [.68, "#ffb46b"], [1, "#ffd9a0"]]); c.fillRect(0, 0, w, h);
+      const sun = c.createRadialGradient(w * .62, h * .58, 0, w * .62, h * .58, h * .3); sun.addColorStop(0, "rgba(255,240,200,1)"); sun.addColorStop(.25, "rgba(255,210,140,.9)"); sun.addColorStop(1, "rgba(255,180,107,0)");
+      c.fillStyle = sun; c.fillRect(0, 0, w, h);
+      [["#d98a5c", .66, .05], ["#b5634a", .74, .07], ["#7c3d3a", .84, .06], ["#4a2330", .93, .04]].forEach(([col, y, a], k) => {
+        c.fillStyle = col; c.beginPath(); c.moveTo(0, h);
+        for (let x = 0; x <= w; x += w / 60) c.lineTo(x, h * y - Math.sin(x / w * Math.PI * (1.4 + k * .5) + k) * h * a - Math.sin(x / w * 9 + k) * h * .008);
+        c.lineTo(w, h); c.fill();
+      });
+    } },
+    { id: "skyline", name: "Night city", draw(c, w, h) {
+      const rand = rng(7);
+      c.fillStyle = vgrad(c, h, [[0, "#0a0f2c"], [.6, "#2a1f55"], [1, "#4b2b62"]]); c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 140; i++) { c.fillStyle = "rgba(255,255,255," + (.2 + rand() * .7) + ")"; c.fillRect(rand() * w, rand() * h * .5, w / 900, w / 900); }
+      const moon = c.createRadialGradient(w * .8, h * .18, 0, w * .8, h * .18, h * .09); moon.addColorStop(0, "#fff7e0"); moon.addColorStop(.6, "#f5e6c0"); moon.addColorStop(1, "rgba(245,230,192,0)"); c.fillStyle = moon; c.beginPath(); c.arc(w * .8, h * .18, h * .09, 0, 7); c.fill();
+      [["#20183f", .45, .22], ["#150f2c", .3, .3], ["#0a0718", .18, .36]].forEach(([col, minH, varH], layer) => {
+        let x = -rand() * 40;
+        while (x < w) {
+          const bw = w * (.04 + rand() * .06), bh = h * (minH + rand() * varH);
+          c.fillStyle = col; c.fillRect(x, h - bh, bw, bh);
+          if (layer > 0) for (let wy = h - bh + h * .02; wy < h - h * .02; wy += h * .03) for (let wx = x + bw * .12; wx < x + bw - bw * .12; wx += bw * .18) if (rand() < .32) { c.fillStyle = rand() < .8 ? "rgba(255,206,120,.85)" : "rgba(140,200,255,.8)"; c.fillRect(wx, wy, bw * .08, h * .012); }
+          x += bw + w * .004;
+        }
+      });
+    } },
+    { id: "library", name: "Library", draw(c, w, h) {
+      const rand = rng(21);
+      c.fillStyle = vgrad(c, h, [[0, "#4a3022"], [1, "#2a1a12"]]); c.fillRect(0, 0, w, h);
+      const palette = ["#7b2d26", "#2f4858", "#86603b", "#3b5a3a", "#a8834e", "#5b3a5e", "#c9b38a", "#1f3a5f", "#8c3b2f"];
+      const rows = 4, shelfH = h / rows;
+      for (let r = 0; r < rows; r++) {
+        const base = (r + 1) * shelfH - shelfH * .08;
+        let x = w * .02;
+        while (x < w * .98) {
+          const bw = w * (.012 + rand() * .018), bh = shelfH * (.55 + rand() * .3);
+          if (rand() < .08) { x += bw * 2; continue; }
+          c.fillStyle = palette[Math.floor(rand() * palette.length)]; c.fillRect(x, base - bh, bw, bh);
+          c.fillStyle = "rgba(255,230,180,.25)"; c.fillRect(x + bw * .2, base - bh * .75, bw * .6, bh * .04);
+          x += bw + w * .002;
+        }
+        c.fillStyle = "#1d120c"; c.fillRect(0, base, w, shelfH * .08);
+        c.fillStyle = "rgba(255,210,150,.12)"; c.fillRect(0, base, w, shelfH * .015);
+      }
+      const v = c.createRadialGradient(w / 2, h * .45, h * .2, w / 2, h * .5, w * .7); v.addColorStop(0, "rgba(255,190,120,.10)"); v.addColorStop(1, "rgba(0,0,0,.55)"); c.fillStyle = v; c.fillRect(0, 0, w, h);
+    } },
+    { id: "ridge", name: "Blue ridge", draw(c, w, h) {
+      c.fillStyle = vgrad(c, h, [[0, "#cfdff0"], [.55, "#eef3f8"], [1, "#dfe8f1"]]); c.fillRect(0, 0, w, h);
+      ["#9fb6cf", "#7f9bbb", "#5f7fa3", "#3f5f86", "#26405f"].forEach((col, k) => {
+        const y0 = h * (.42 + k * .1);
+        c.fillStyle = col; c.beginPath(); c.moveTo(0, h);
+        for (let x = 0; x <= w; x += w / 120) c.lineTo(x, y0 - Math.sin(x / w * (3 + k) + k * 1.7) * h * .05 - Math.sin(x / w * (11 + k * 3) + k) * h * .018);
+        c.lineTo(w, h); c.fill();
+        c.fillStyle = vgrad(c, h, [[0, "rgba(255,255,255,0)"], [Math.min(.99, (y0 + h * .06) / h), "rgba(255,255,255,0)"], [Math.min(1, (y0 + h * .12) / h), "rgba(255,255,255,.22)"], [1, "rgba(255,255,255,.22)"]]); c.fillRect(0, 0, w, h);
+      });
+    } },
+    { id: "pastel", name: "Soft pastel", draw(c, w, h) {
+      c.fillStyle = "#f6efe6"; c.fillRect(0, 0, w, h);
+      [[.2, .3, "#ffc6b8"], [.75, .25, "#c9c2ff"], [.55, .85, "#bfead9"], [.95, .8, "#ffe3a6"], [.05, .95, "#d7e7ff"]].forEach(([x, y, col]) => {
+        const g = c.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * .45); g.addColorStop(0, col); g.addColorStop(1, "rgba(246,239,230,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      });
+    } }
+  ];
+
+  const ANIMATED = [
+    { id: "aurora", name: "Aurora", init(w, h) { const rand = rng(5); return { stars: Array.from({ length: 120 }, () => [rand() * w, rand() * h * .7, rand()]) }; },
+      draw(c, w, h, t, s) {
+        c.fillStyle = vgrad(c, h, [[0, "#020611"], [1, "#0b1a2a"]]); c.fillRect(0, 0, w, h);
+        for (const [x, y, b] of s.stars) { c.fillStyle = "rgba(255,255,255," + (.3 + .5 * Math.abs(Math.sin(t * .8 + b * 9))) * b + ")"; c.fillRect(x, y, w / 700, w / 700); }
+        c.globalCompositeOperation = "lighter";
+        [["61,220,132", .32, .7, 0], ["76,194,255", .4, .55, 2], ["170,110,255", .26, .45, 4]].forEach(([rgb, base, sp, ph]) => {
+          c.beginPath(); c.moveTo(0, h);
+          for (let x = 0; x <= w; x += w / 80) c.lineTo(x, h * base + Math.sin(x / w * 5 + t * sp + ph) * h * .08 + Math.sin(x / w * 13 - t * sp * 1.3 + ph) * h * .03);
+          c.lineTo(w, h); c.closePath();
+          const g = c.createLinearGradient(0, h * (base - .1), 0, h * (base + .35)); g.addColorStop(0, "rgba(" + rgb + ",0)"); g.addColorStop(.25, "rgba(" + rgb + ",.45)"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+          c.fillStyle = g; c.fill();
+        });
+        c.globalCompositeOperation = "source-over";
+      } },
+    { id: "synth", name: "Neon grid", draw(c, w, h, t) {
+      const hz = h * .56;
+      c.fillStyle = vgrad(c, h, [[0, "#12062b"], [.56, "#6a1b6e"], [.56, "#0b0418"], [1, "#160a2e"]]); c.fillRect(0, 0, w, h);
+      const r = h * .22, cx = w / 2, cy = hz - r * .15;
+      c.save(); c.beginPath(); c.rect(0, 0, w, hz); c.clip();
+      const sg = c.createLinearGradient(0, cy - r, 0, cy + r); sg.addColorStop(0, "#ffd36e"); sg.addColorStop(1, "#ff3d8b"); c.fillStyle = sg; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+      c.fillStyle = "#6a1b6e"; for (let i = 0; i < 6; i++) { const y = cy + r * (.1 + i * .16); c.fillRect(cx - r, y, r * 2, r * (.03 + i * .02)); }
+      c.restore();
+      c.strokeStyle = "rgba(255,80,200,.75)"; c.lineWidth = Math.max(1, w / 700);
+      for (let i = -14; i <= 14; i++) { c.beginPath(); c.moveTo(cx + i * w * .01, hz); c.lineTo(cx + i * w * .12, h); c.stroke(); }
+      const off = (t * .35) % 1;
+      for (let i = 0; i < 14; i++) { const z = (i + off) / 14, y = hz + (h - hz) * z * z; c.globalAlpha = Math.min(1, z * 2); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+      c.globalAlpha = 1;
+    } },
+    { id: "bokeh", name: "Bokeh", init(w, h) { const rand = rng(11); return { dots: Array.from({ length: 34 }, () => ({ x: rand() * w, y: rand() * h, r: h * (.03 + rand() * .09), s: .2 + rand() * .6, hue: [28, 42, 340, 200][Math.floor(rand() * 4)], a: .15 + rand() * .3, p: rand() * 6 })) }; },
+      draw(c, w, h, t, s) {
+        c.fillStyle = vgrad(c, h, [[0, "#1a1210"], [1, "#0b0807"]]); c.fillRect(0, 0, w, h);
+        c.globalCompositeOperation = "lighter";
+        for (const d of s.dots) {
+          const y = ((d.y - t * d.s * h * .04) % (h + d.r * 2) + h + d.r * 2) % (h + d.r * 2) - d.r;
+          const x = d.x + Math.sin(t * .3 + d.p) * w * .02;
+          const g = c.createRadialGradient(x, y, 0, x, y, d.r); g.addColorStop(0, "hsla(" + d.hue + ",90%,70%," + d.a + ")"); g.addColorStop(.7, "hsla(" + d.hue + ",90%,60%," + d.a * .6 + ")"); g.addColorStop(1, "hsla(" + d.hue + ",90%,60%,0)");
+          c.fillStyle = g; c.beginPath(); c.arc(x, y, d.r, 0, 7); c.fill();
+        }
+        c.globalCompositeOperation = "source-over";
+      } },
+    { id: "bars", name: "Colour bars", draw(c, w, h, t) {
+      const cols = ["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"];
+      const bw = w / 7, shift = (t * w * .03) % w;
+      for (let k = -1; k < 8; k++) { c.fillStyle = cols[(k + 7) % 7]; c.fillRect(k * bw + shift - w * Math.floor((k * bw + shift) / w), 0, bw + 1, h * .7); }
+      c.fillStyle = "#121212"; c.fillRect(0, h * .7, w, h * .3);
+      ["#00214c", "#ffffff", "#32006a"].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * w * .18, h * .76, w * .18, h * .24); });
+      c.fillStyle = "rgba(0,0,0,.45)"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(255,255,255,.05)"; for (let y = (t * 40) % 4; y < h; y += 4) c.fillRect(0, y, w, 1);
+    } },
+    { id: "lava", name: "Lava lamp", draw(c, w, h, t) {
+      c.fillStyle = "#1b0b2e"; c.fillRect(0, 0, w, h);
+      c.globalCompositeOperation = "screen";
+      [["#ff4d5e", .3, .4, .21, .33], ["#ff9f43", .7, .6, .17, .27], ["#7b5cff", .5, .3, .13, .19], ["#ff5fc4", .2, .8, .23, .15], ["#3fd6ff", .85, .25, .11, .29]].forEach(([col, x, y, fx1, fy1], i) => {
+        const px = w * (x + Math.sin(t * fx1 * 2 + i) * .18), py = h * (y + Math.cos(t * fy1 * 2 + i * 2) * .2);
+        const g = c.createRadialGradient(px, py, 0, px, py, h * .55); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g; c.fillRect(0, 0, w, h);
+      });
+      c.globalCompositeOperation = "source-over";
+    } }
+  ];
+
+  const BASIC = [
+    { type: "none", id: "none", name: "None" },
+    { type: "blur", id: "blur-soft", name: "Light blur", amount: 6 },
+    { type: "blur", id: "blur-strong", name: "Strong blur", amount: 16 }
+  ];
+
+  function fxName(choice) {
+    if (!choice || choice.type === "none") return "None";
+    if (choice.type === "blur") return (BASIC.find(b => b.id === choice.id) || BASIC[2]).name;
+    if (choice.type === "solid") return (SOLIDS.find(s => s.id === choice.id) || { name: "Solid" }).name;
+    if (choice.type === "image") return choice.id === "custom" ? "Your picture" : (PICTURES.find(p => p.id === choice.id) || { name: "Picture" }).name;
+    if (choice.type === "anim") return (ANIMATED.find(a => a.id === choice.id) || { name: "Animated" }).name;
+    return "None";
+  }
+
+  const FX_W = 960, FX_H = 540, SEG_W = 320, SEG_H = 180;
+  const fx = {
+    active: false, track: null, segmenter: null, loading: null, failed: false, hasMask: false,
+    src: Object.assign(document.createElement("video"), { muted: true, playsInline: true, autoplay: true }),
+    out: null, octx: null, person: null, pctx: null, seg: null, sctx: null, mask: null, mctx: null, maskData: null,
+    scenes: new Map(), animState: new Map(), custom: null, ticker: null, t0: performance.now()
+  };
+
+  function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+  function sceneCanvas(choice) {
+    const key = choice.type + ":" + choice.id;
+    if (fx.scenes.has(key)) return fx.scenes.get(key);
+    const c = canvas(FX_W, FX_H), ctx = c.getContext("2d");
+    if (choice.id === "custom") { if (fx.custom) drawCover(ctx, fx.custom, FX_W, FX_H); }
+    else (PICTURES.find(p => p.id === choice.id) || PICTURES[0]).draw(ctx, FX_W, FX_H);
+    fx.scenes.set(key, c);
+    return c;
+  }
+  function coverRect(sw, sh, dw, dh) {
+    const s = Math.max(dw / sw, dh / sh), w = dw / s, h = dh / s;
+    return [(sw - w) / 2, (sh - h) / 2, w, h];
+  }
+  function drawCover(ctx, img, dw, dh) {
+    const sw = img.videoWidth || img.naturalWidth || img.width, sh = img.videoHeight || img.naturalHeight || img.height;
+    if (!sw || !sh) return;
+    const [sx, sy, w, h] = coverRect(sw, sh, dw, dh);
+    ctx.drawImage(img, sx, sy, w, h, 0, 0, dw, dh);
+  }
+
+  function loadSegmenter() {
+    if (fx.segmenter) return Promise.resolve(fx.segmenter);
+    if (fx.loading) return fx.loading;
+    setFxStatus("Loading the background engine (first time only, about 10 MB)…");
+    fx.loading = (async () => {
+      const vision = await import(MP_BASE + "/vision_bundle.mjs");
+      const files = await vision.FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
+      const make = delegate => vision.ImageSegmenter.createFromOptions(files, {
+        baseOptions: { modelAssetPath: SEG_MODEL, delegate }, runningMode: "VIDEO", outputCategoryMask: false, outputConfidenceMasks: true
+      });
+      try { fx.segmenter = await make("GPU"); } catch { fx.segmenter = await make("CPU"); }
+      fx.failed = false;
+      setFxStatus("Backgrounds are processed on your device; only the finished video is sent.");
+      return fx.segmenter;
+    })().catch(error => {
+      console.warn("segmenter", error);
+      fx.failed = true;
+      setFxStatus("The background engine couldn't load. Backgrounds need an internet connection the first time.", true);
+      renderPreflight();
+      throw error;
+    }).finally(() => { fx.loading = null; });
+    return fx.loading;
+  }
+  function setFxStatus(text, bad = false) { el.fxStatus.textContent = text; el.fxStatus.classList.toggle("is-bad", bad); }
+
+  // a worker-driven clock keeps the effect running even when this tab is in the background
+  function startTicker() {
+    if (fx.ticker) return;
+    const src = "let id; onmessage = e => { clearInterval(id); if (e.data > 0) id = setInterval(() => postMessage(0), e.data); };";
+    fx.ticker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    fx.ticker.onmessage = fxFrame;
+    fx.ticker.postMessage(33);
+  }
+  function stopTicker() { if (fx.ticker) { fx.ticker.postMessage(0); fx.ticker.terminate(); fx.ticker = null; } }
+
+  async function fxSync() {
+    const raw = rawCam();
+    if (prefs.bg.type === "none" || !raw) { fxStop(); return; }
+    if (!fx.out) {
+      fx.out = canvas(FX_W, FX_H); fx.octx = fx.out.getContext("2d");
+      fx.person = canvas(FX_W, FX_H); fx.pctx = fx.person.getContext("2d");
+      fx.seg = canvas(SEG_W, SEG_H); fx.sctx = fx.seg.getContext("2d", { willReadFrequently: true });
+      fx.mask = canvas(SEG_W, SEG_H); fx.mctx = fx.mask.getContext("2d");
+      fx.maskData = fx.mctx.createImageData(SEG_W, SEG_H);
+      for (let i = 0; i < fx.maskData.data.length; i += 4) { fx.maskData.data[i] = fx.maskData.data[i + 1] = fx.maskData.data[i + 2] = 255; }
+    }
+    if (!fx.src.srcObject || fx.src.srcObject.getVideoTracks()[0] !== raw) { fx.src.srcObject = new MediaStream([raw]); fx.src.play().catch(() => {}); fx.hasMask = false; }
+    if (!fx.track || fx.track.readyState === "ended") {
+      fx.octx.fillStyle = "#000"; fx.octx.fillRect(0, 0, FX_W, FX_H);
+      fx.track = fx.out.captureStream(30).getVideoTracks()[0];
+    }
+    fx.active = true;
+    startTicker();
+    loadSegmenter().catch(() => {});
+  }
+  function fxStop() {
+    fx.active = false;
+    stopTicker();
+    if (fx.track) { fx.track.stop(); state.views.delete(fx.track.id); fx.track = null; }
+    fx.src.srcObject = null;
+    fx.hasMask = false;
+  }
+
+  function fxBackground(ctx, now) {
+    const choice = prefs.bg;
+    if (choice.type === "blur") {
+      ctx.filter = "blur(" + (choice.amount || 12) + "px)";
+      ctx.drawImage(fx.src, ...coverRect(fx.src.videoWidth, fx.src.videoHeight, FX_W, FX_H), -FX_W * .04, -FX_H * .04, FX_W * 1.08, FX_H * 1.08);
+      ctx.filter = "none";
+    } else if (choice.type === "solid") {
+      ctx.fillStyle = (SOLIDS.find(s => s.id === choice.id) || SOLIDS[0]).color; ctx.fillRect(0, 0, FX_W, FX_H);
+    } else if (choice.type === "image") {
+      ctx.drawImage(sceneCanvas(choice), 0, 0);
+    } else if (choice.type === "anim") {
+      const scene = ANIMATED.find(a => a.id === choice.id) || ANIMATED[0];
+      if (!fx.animState.has(scene.id)) fx.animState.set(scene.id, scene.init ? scene.init(FX_W, FX_H) : {});
+      scene.draw(ctx, FX_W, FX_H, (now - fx.t0) / 1000, fx.animState.get(scene.id));
+    }
+  }
+
+  function fxFrame() {
+    if (!fx.active) return;
+    const v = fx.src;
+    if (!v.videoWidth || v.readyState < 2) return;
+    const now = performance.now();
+    const rect = coverRect(v.videoWidth, v.videoHeight, FX_W, FX_H);
+    if (fx.segmenter) {
+      try {
+        fx.sctx.drawImage(v, ...rect, 0, 0, SEG_W, SEG_H);
+        fx.segmenter.segmentForVideo(fx.seg, now, result => {
+          const masks = result.confidenceMasks || [];
+          const m = masks[masks.length - 1];
+          if (!m) return;
+          const conf = m.getAsFloat32Array(), px = fx.maskData.data;
+          for (let i = 0, j = 3; i < conf.length; i++, j += 4) { const a = (conf[i] - .3) * 2.5; px[j] = a <= 0 ? 0 : a >= 1 ? 255 : a * 255; }
+          fx.mctx.putImageData(fx.maskData, 0, 0);
+          fx.hasMask = true;
+        });
+      } catch (error) { console.warn("segment", error); }
+    }
+    const o = fx.octx;
+    if (!fx.hasMask) { o.drawImage(v, ...rect, 0, 0, FX_W, FX_H); return; }
+    fxBackground(o, now);
+    const p = fx.pctx;
+    p.globalCompositeOperation = "copy";
+    p.drawImage(v, ...rect, 0, 0, FX_W, FX_H);
+    p.globalCompositeOperation = "destination-in";
+    p.filter = "blur(3px)";
+    p.drawImage(fx.mask, 0, 0, FX_W, FX_H);
+    p.filter = "none";
+    p.globalCompositeOperation = "source-over";
+    o.drawImage(fx.person, 0, 0);
+  }
+
+  async function chooseBackground(choice) {
+    const wasOn = fx.active;
+    prefs.bg = choice;
+    savePrefs();
+    $$(".fx[data-key]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.key === choice.type + ":" + choice.id)));
+    await fxSync();
+    if (rawCam() && !state.screen && wasOn !== fx.active) await replaceVideo(camTrack());
+    showPreview(); updateSelfTile(); syncLocalControls();
+    if (choice.type !== "none" && !rawCam()) setFxStatus("Turn your camera on to see the background.");
+  }
+
+  // the picker
+  const thumbs = [];
+  function fxButton(choice, name, paint) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "fx"; b.dataset.key = choice.type + ":" + choice.id;
+    b.setAttribute("aria-pressed", String(prefs.bg.type === choice.type && prefs.bg.id === choice.id || (choice.type === "none" && prefs.bg.type === "none")));
+    b.setAttribute("aria-label", name);
+    paint(b);
+    const label = document.createElement("span"); label.className = "fx-name"; label.textContent = name;
+    b.append(label);
+    b.addEventListener("click", () => chooseBackground(choice));
+    return b;
+  }
+  function thumbCanvas(b) { const c = canvas(224, 140); b.prepend(c); return c; }
+  function buildPicker() {
+    $("#fx-basic").replaceChildren(...BASIC.map(item => fxButton(item.type === "none" ? { type: "none", id: "none" } : { type: "blur", id: item.id, amount: item.amount }, item.name, b => {
+      if (item.type === "none") { const ic = document.createElement("span"); ic.className = "fx-icon"; ic.innerHTML = '<svg class="i"><use href="#i-none"/></svg>'; b.append(ic); }
+      else { b.classList.add("fx-blur"); if (item.amount < 10) b.classList.add("soft"); }
+    })));
+    $("#fx-solid").replaceChildren(...SOLIDS.map(s => fxButton({ type: "solid", id: s.id }, s.name, b => { b.style.background = s.color; })));
+    const pics = PICTURES.map(p => fxButton({ type: "image", id: p.id }, p.name, b => { const c = thumbCanvas(b); p.draw(c.getContext("2d"), c.width, c.height); }));
+    if (fx.custom) pics.push(fxButton({ type: "image", id: "custom" }, "Your picture", b => { const c = thumbCanvas(b); drawCover(c.getContext("2d"), fx.custom, c.width, c.height); }));
+    const upload = document.createElement("button");
+    upload.type = "button"; upload.className = "fx"; upload.setAttribute("aria-label", fx.custom ? "Replace your picture" : "Upload a picture");
+    upload.innerHTML = '<span class="fx-icon"><svg class="i"><use href="#i-upload"/></svg>' + (fx.custom ? "Replace picture" : "Upload picture") + "</span>";
+    upload.addEventListener("click", () => el.fxFile.click());
+    pics.push(upload);
+    $("#fx-picture").replaceChildren(...pics);
+    thumbs.length = 0;
+    $("#fx-anim").replaceChildren(...ANIMATED.map(a => fxButton({ type: "anim", id: a.id }, a.name, b => {
+      const c = thumbCanvas(b); thumbs.push({ c, a, s: a.init ? a.init(c.width, c.height) : {} });
+    })));
+  }
+  function animateThumbs(now) {
+    if (el.settings.open && !$('[data-panel="bg"]').hidden) {
+      for (const th of thumbs) th.a.draw(th.c.getContext("2d"), th.c.width, th.c.height, now / 1000, th.s);
+    }
+    requestAnimationFrame(animateThumbs);
+  }
+  el.fxFile.addEventListener("change", () => {
+    const file = el.fxFile.files[0];
+    el.fxFile.value = "";
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      // keep a 1280×720 copy so it survives a reload without filling storage
+      const c = canvas(1280, 720); drawCover(c.getContext("2d"), img, 1280, 720);
+      fx.custom = c;
+      fx.scenes.delete("image:custom");
+      store.set("studio5.custombg", c.toDataURL("image/jpeg", .82));
+      buildPicker();
+      chooseBackground({ type: "image", id: "custom" });
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => toast("That file isn't an image the browser can read", "bad");
+    img.src = URL.createObjectURL(file);
+  });
+  (() => {
+    const saved = store.get("studio5.custombg");
+    if (!saved) return;
+    const img = new Image();
+    img.onload = () => { const c = canvas(1280, 720); c.getContext("2d").drawImage(img, 0, 0, 1280, 720); fx.custom = c; fx.scenes.delete("image:custom"); buildPicker(); };
+    img.src = saved;
+  })();
+  if (prefs.bg.type === "image" && prefs.bg.id === "custom" && !store.get("studio5.custombg")) prefs.bg = { type: "none" };
+  buildPicker();
+  requestAnimationFrame(animateThumbs);
+
   /* ================= settings dialog ================= */
 
   function openSettings(tab = "video") {
     selectTab(tab);
     if (!el.settings.open) el.settings.showModal();
     refreshDevices();
+    if (tab === "bg" && prefs.bg.type !== "none") loadSegmenter().catch(() => {});
   }
   function selectTab(tab) {
     $$(".set-tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
     $$("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tab);
     el.setPreview.hidden = tab === "audio";
-    el.setHeading.textContent = { video: "Video", audio: "Audio" }[tab];
+    el.setHeading.textContent = { video: "Video", audio: "Audio", bg: "Background" }[tab];
   }
   $$(".set-tab").forEach(t => t.addEventListener("click", () => selectTab(t.dataset.tab)));
   document.addEventListener("click", event => { const opener = event.target.closest("[data-open-settings]"); if (opener) openSettings(opener.dataset.openSettings); });
@@ -1775,6 +2221,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (k === "m") el.kMic.click();
     else if (k === "v") el.kCam.click();
     else if (k === "s" && !el.kShare.hidden) el.kShare.click();
+    else if (k === "b") openSettings("bg");
     else if (k === ",") openSettings("video");
     else if (k === "l") el.kLayout.click();
     else if (k === "g") el.kLog.click();
