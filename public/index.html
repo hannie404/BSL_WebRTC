@@ -132,7 +132,7 @@ body[data-view="call"] .onair i{animation:blink 1.2s steps(2) infinite}
 .safe::after{right:0;bottom:0;border-left:0;border-top:0}
 .safe i::before{right:0;top:0;border-left:0;border-bottom:0}
 .safe i::after{left:0;bottom:0;border-right:0;border-top:0}
-.mirrorable{transform:scaleX(-1)}
+html:not([data-mirror="off"]) .mirrorable{transform:scaleX(-1)}
 .vu{display:grid;grid-auto-flow:column;gap:2px;align-items:end;height:16px}
 .vu i{width:4px;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:1px;height:100%;transition:background-color 60ms}
 .vu i.on{background:var(--go)}.vu i.on.hot{background:var(--label)}.vu i.on.peak{background:var(--brand)}
@@ -250,7 +250,9 @@ body[data-view="call"] .stage-wrap{display:block}
 }
 .tile{position:relative;margin:0;border-radius:var(--radius-tile);background:var(--monitor-2);overflow:hidden;border:1px solid var(--monitor-line);color:var(--monitor-ink);transition:border-color 160ms,box-shadow 160ms;container-type:size}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--monitor-2)}
+html[data-mirror="off"] .tile.is-self video,.tile.is-sharing video{transform:none}
 .tile.is-self:not(.is-sharing) video{transform:scaleX(-1)}
+html[data-mirror="off"] .tile.is-self video{transform:none}
 .tile.is-sharing video{object-fit:contain}
 .tile.is-fit video{object-fit:contain}
 .tile.is-live{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
@@ -336,6 +338,53 @@ body[data-view="call"] .dock{display:flex}
   .dock{gap:var(--space-2)}
 }
 
+/* ---------- settings: the engineering bay ---------- */
+.settings{width:min(980px,calc(100vw - 32px));height:min(680px,calc(100dvh - 32px));max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:var(--radius-dialog,16px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-2);overflow:hidden}
+.settings::backdrop{background:rgba(5,7,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.settings[open]{display:grid;grid-template-columns:220px minmax(0,1fr);animation:pop 200ms var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.set-nav{display:flex;flex-direction:column;gap:4px;padding:var(--space-5) var(--space-4);background:var(--surface-2);border-right:1px solid var(--line)}
+.set-nav h2{font-size:var(--text-28);font-style:italic;text-transform:uppercase;margin:0 0 var(--space-4) 6px}
+.set-tab{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;font-size:var(--text-14);font-weight:600;color:var(--ink-muted);text-align:left;isolation:isolate}
+.set-tab::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;transform:skewX(var(--skew));transition:background-color 160ms,box-shadow 160ms}
+.set-tab:hover{color:var(--ink)}.set-tab:hover::before{background:var(--surface)}
+.set-tab[aria-selected="true"]{color:#fff}
+.set-tab[aria-selected="true"]::before{background:var(--brand);box-shadow:3px 3px 0 var(--ink)}
+.set-nav-foot{margin-top:auto;font-size:var(--text-12);color:var(--ink-muted);padding:0 6px}
+.set-main{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}
+.set-head{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--line)}
+.set-head h3{font-size:var(--text-22);font-style:italic;text-transform:uppercase;margin-right:auto}
+.set-scroll{overflow:auto;padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-5)}
+.set-scroll>*{flex:0 0 auto}
+.set-preview{position:relative;aspect-ratio:16/9;width:100%;max-width:520px;border-radius:var(--radius-panel);background:var(--monitor);overflow:hidden;align-self:center}
+.set-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.set-preview .nosig-card{padding:var(--space-4)}
+.set-preview .nosig-card b{font-size:var(--text-22)}
+.set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4) var(--space-5)}
+.set-field{display:grid;gap:8px;min-width:0}
+.select{position:relative;display:flex;align-items:center;height:42px;border:1.5px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface-2);min-width:0}
+.select:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+.select::after{content:"";position:absolute;right:14px;top:15px;width:7px;height:7px;border-right:2px solid var(--ink-muted);border-bottom:2px solid var(--ink-muted);transform:rotate(45deg);pointer-events:none}
+.select select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 36px 0 12px;border:0;background:transparent;font-size:var(--text-14);font-weight:600;cursor:pointer;text-overflow:ellipsis;min-width:0}
+.select select:focus{outline:none}
+.select select option{background:var(--surface);color:var(--ink)}
+.switch-row{display:flex;align-items:center;gap:var(--space-3);justify-content:space-between;padding:12px 0;border-top:1px dashed var(--line)}
+.switch-row b{display:block;font-weight:600}
+.switch-row small{display:block;font-size:var(--text-12);color:var(--ink-muted)}
+.switch{position:relative;flex:0 0 auto;width:44px;height:24px;border-radius:999px;background:var(--line-strong);transition:background-color 160ms}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform 160ms var(--ease)}
+.switch[aria-checked="true"]{background:var(--go)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+@media (max-width:760px){
+  .settings{width:100vw;height:100dvh;border-radius:0;border:0}
+  .settings[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .set-nav{flex-direction:row;align-items:center;padding:var(--space-3);gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .set-nav h2,.set-nav-foot{display:none}
+  .set-tab{flex:0 0 auto;height:36px}
+  .set-grid{grid-template-columns:1fr}
+  .set-scroll{padding:var(--space-4)}
+}
+
 /* ---------- signal log drawer ---------- */
 .log{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(420px,100vw);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-2);transform:translateX(105%);transition:transform 240ms var(--ease);padding-top:env(safe-area-inset-top)}
 .log.is-open{transform:none}
@@ -386,6 +435,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M10 6h3.5a2 2 0 0 1 2 2v3.5l6-4.5v10M15.5 15.5V16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M3 3l18 18"/></symbol>
   <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 13.5V8M9.5 10.5 12 8l2.5 2.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-spot" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><rect x="17.5" y="4" width="4" height="4.5" rx="1"/><rect x="17.5" y="9.75" width="4" height="4.5" rx="1"/><rect x="17.5" y="15.5" width="4" height="4.5" rx="1"/></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/></symbol>
   <symbol id="i-leave" viewBox="0 0 24 24"><path d="M3.5 14.5c5.2-4.7 11.8-4.7 17 0l-2.3 2.6-3.4-1.7v-2.6a13 13 0 0 0-5.6 0v2.6l-3.4 1.7z"/></symbol>
@@ -464,6 +514,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
             </button>
             <span class="grow"></span>
             <span class="vu-wrap"><span class="label">Mic level</span><span class="vu" id="pre-vu" aria-hidden="true"></span></span>
+            <button class="toggle" type="button" data-open-settings="video" aria-label="Settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
           </div>
           <div class="devices">
             <label class="dev" title="Camera"><svg class="i"><use href="#i-cam"/></svg><span class="sr">Camera</span><select data-dev="videoinput"></select></label>
@@ -536,12 +587,49 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="key opt" id="k-log" type="button" aria-pressed="false" title="Signal log (G)">
         <svg class="i"><use href="#i-log"/></svg><span>Log</span><kbd>G</kbd>
       </button>
+      <button class="key" id="k-set" type="button" title="Settings (,)" data-open-settings="video">
+        <svg class="i"><use href="#i-gear"/></svg><span>Settings</span><kbd>,</kbd>
+      </button>
     </div>
     <div class="dock-end">
       <button class="leave" id="leave" type="button"><svg class="i"><use href="#i-leave"/></svg><span>Leave</span></button>
     </div>
   </footer>
 </div>
+
+<!-- settings: the engineering bay -->
+<dialog class="settings" id="settings" aria-labelledby="settings-title">
+  <nav class="set-nav" role="tablist" aria-label="Settings sections">
+    <h2 id="settings-title">Settings</h2>
+    <button class="set-tab" role="tab" type="button" data-tab="video" aria-selected="true"><svg class="i"><use href="#i-cam"/></svg>Video</button>
+    <p class="set-nav-foot">Saved on this device. Changes apply live, even mid-call.</p>
+  </nav>
+  <div class="set-main">
+    <div class="set-head">
+      <h3 id="set-heading">Video</h3>
+      <button class="icon-btn" type="button" id="set-close" aria-label="Close settings"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="set-scroll">
+      <div class="set-preview" id="set-preview">
+        <video id="set-video" class="mirrorable" autoplay muted playsinline></video>
+        <div class="bars"><i></i><i></i><i></i></div>
+        <div class="nosig" id="set-empty"><div class="nosig-card"><b>Camera off</b><p>Turn your camera on to preview your video.</p><button class="white-btn" type="button" id="set-cam-on"><svg class="i"><use href="#i-cam"/></svg>Turn camera on</button></div></div>
+        <span class="safe" aria-hidden="true"><i></i></span>
+      </div>
+
+      <section data-panel="video" class="set-grid">
+        <div class="set-field"><span class="label">Camera</span><div class="select"><select data-dev="videoinput" aria-label="Camera"></select></div></div>
+        <div class="set-field"><span class="label">Send quality</span><div class="select"><select id="sel-quality" aria-label="Send quality">
+          <option value="360">Data saver · 360p</option><option value="720">Standard · 720p</option><option value="1080">Full HD · 1080p</option>
+        </select></div></div>
+        <div class="set-field" style="grid-column:1/-1">
+          <div class="switch-row"><div><b>Mirror my video</b><small>Only flips your own preview. Everyone else sees you the right way round.</small></div><button class="switch" type="button" role="switch" id="sw-mirror" aria-checked="true" aria-label="Mirror my video"></button></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</dialog>
 
 <div class="scrim" id="scrim"></div>
 <aside class="log" id="log" aria-label="Signal log" aria-hidden="true">
@@ -607,7 +695,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   };
 
   /* ---------- preferences (this device only) ---------- */
-  const prefs = Object.assign({ camId: "", micId: "", spkId: "" }, store.json("studio5.prefs", {}));
+  const prefs = Object.assign({ camId: "", micId: "", spkId: "", quality: "720", mirror: true }, store.json("studio5.prefs", {}));
   const savePrefs = () => store.set("studio5.prefs", JSON.stringify(prefs));
 
   const el = {
@@ -622,7 +710,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kLayout: $("#k-layout"), kLog: $("#k-log"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
     log: $("#log"), logList: $("#log-list"), scrim: $("#scrim"),
-    toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme")
+    toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme"),
+    settings: $("#settings"), setHeading: $("#set-heading"), setPreview: $("#set-preview"), setVideo: $("#set-video"), setEmpty: $("#set-empty"),
+    quality: $("#sel-quality"), mirror: $("#sw-mirror")
   };
 
   const state = {
@@ -713,7 +803,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.kLog.setAttribute("aria-pressed", String(open));
   }
 
-  /* ================= theme ================= */
+  /* ================= theme + mirror ================= */
 
   function applyTheme(theme) {
     if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
@@ -726,6 +816,12 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     applyTheme(next);
     store.set("studio5.theme", next);
   });
+  function applyMirror() {
+    document.documentElement.dataset.mirror = prefs.mirror ? "on" : "off";
+    el.mirror.setAttribute("aria-checked", String(prefs.mirror));
+  }
+  applyMirror();
+
   /* ================= audio meters ================= */
 
   function audioContext() {
@@ -795,7 +891,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   /* ================= devices ================= */
 
   function videoConstraints(withDevice = true) {
-    const h = 720;
+    const h = Number(prefs.quality) || 720;
     const c = { width: { ideal: Math.round(h * 16 / 9) }, height: { ideal: h }, frameRate: { ideal: 30 } };
     if (withDevice && prefs.camId) c.deviceId = { exact: prefs.camId };
     else c.facingMode = "user";
@@ -855,6 +951,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (select.dataset.dev === "audioinput") { prefs.micId = id; savePrefs(); await restartMic(); }
     if (select.dataset.dev === "audiooutput") { prefs.spkId = id; savePrefs(); applySink(); toast("Speaker: " + select.selectedOptions[0].textContent, "info"); }
   });
+  el.quality.value = prefs.quality;
+  el.quality.addEventListener("change", async () => { prefs.quality = el.quality.value; savePrefs(); await restartCamera(); });
+  el.mirror.addEventListener("click", () => { prefs.mirror = !prefs.mirror; savePrefs(); applyMirror(); });
 
   function applySink() {
     if (!sinkSupported) return;
@@ -902,7 +1001,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   function showPreview() {
     const track = camTrack();
     setSrc(el.preview, viewOf(track));
+    setSrc(el.setVideo, viewOf(track));
     el.previewBars.hidden = el.previewEmpty.hidden = Boolean(track);
+    el.setPreview.querySelector(".bars").hidden = el.setEmpty.hidden = Boolean(track);
     if (!track) {
       el.previewTitle.textContent = state.local ? "Camera off" : "No signal";
       el.previewNote.textContent = state.local
@@ -1015,6 +1116,27 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     }
     await Promise.all(jobs);
   }
+
+  /* ================= settings dialog ================= */
+
+  function openSettings(tab = "video") {
+    selectTab(tab);
+    if (!el.settings.open) el.settings.showModal();
+    refreshDevices();
+  }
+  function selectTab(tab) {
+    $$(".set-tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
+    $$("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tab);
+    el.setHeading.textContent = { video: "Video" }[tab];
+  }
+  $$(".set-tab").forEach(t => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+  document.addEventListener("click", event => { const opener = event.target.closest("[data-open-settings]"); if (opener) openSettings(opener.dataset.openSettings); });
+  $("#set-close").addEventListener("click", () => el.settings.close());
+  el.settings.addEventListener("click", event => { if (event.target === el.settings) el.settings.close(); });
+  $("#set-cam-on").addEventListener("click", async () => {
+    audioContext();
+    if (!state.local) { state.cam = true; await ensureLocal(); } else await setCam(true);
+  });
 
   /* lobby controls */
   el.previewStart.addEventListener("click", async () => {
@@ -1540,12 +1662,13 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") setLog(false);
-    if (state.view !== "call" || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (state.view !== "call" || el.settings.open || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.closest("input, textarea, select, [contenteditable]")) return;
     const k = event.key.toLowerCase();
     if (k === "m") el.kMic.click();
     else if (k === "v") el.kCam.click();
     else if (k === "s" && !el.kShare.hidden) el.kShare.click();
+    else if (k === ",") openSettings("video");
     else if (k === "l") el.kLayout.click();
     else if (k === "g") el.kLog.click();
   });
