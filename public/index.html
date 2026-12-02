@@ -249,6 +249,8 @@ body[data-view="call"] .stage-wrap{display:block}
 .tile.is-live .chan .tally{background:var(--brand);border-color:var(--brand)}
 .share-tag{display:none;height:24px;align-items:center;padding:0 8px;font:700 var(--text-10)/1 var(--font-mono);letter-spacing:.12em;background:var(--signal);color:#04121b;border-radius:4px}
 .tile.is-sharing .share-tag{display:inline-flex}
+.tile-stat{margin-left:auto;font:500 var(--text-11)/1 var(--font-mono);color:rgba(255,255,255,.86);background:rgba(0,0,0,.5);padding:6px 8px;border-radius:4px;white-space:nowrap}
+.tile-stat:empty{display:none}
 .tile-btn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:5px;background:rgba(0,0,0,.55);color:#fff;opacity:0;transition:opacity 160ms,background-color 160ms}
 .tile:hover .tile-btn,.tile-btn:focus-visible,.tile-btn[aria-pressed="true"]{opacity:1}
 .tile-btn[aria-pressed="true"]{background:var(--brand)}
@@ -510,6 +512,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     <div class="tile-top">
       <span class="chan"><i class="tally"></i><span class="chan-no"></span></span>
       <span class="share-tag">Screen</span>
+      <span class="tile-stat"></span>
       <button class="tile-btn" type="button" data-act="fit" aria-pressed="false" aria-label="Fit video"><svg class="i"><use href="#i-fit"/></svg></button>
       <button class="tile-btn" type="button" data-act="pin" aria-pressed="false" aria-label="Spotlight this person"><svg class="i"><use href="#i-pin"/></svg></button>
     </div>
@@ -928,6 +931,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     cover.querySelector("small").textContent = failed
       ? "No direct route between you two. Retrying…"
       : ({ new: "waiting for offer", connecting: "ICE: finding a route", checking: "ICE: checking pairs", disconnected: "link interrupted, recovering" }[conn] || conn);
+    if (!linked) peer.tile.querySelector(".tile-stat").textContent = "";
   }
 
   function renderStage() {
@@ -1162,6 +1166,28 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       try { await peer.pc.addIceCandidate(candidate); } catch (error) { console.warn("addIceCandidate", error); }
     }
   }
+
+  /* stats: resolution, frame rate and round trip per tile */
+  setInterval(async () => {
+    if (state.view !== "call") return;
+    for (const peer of state.peers.values()) {
+      const pc = peer.pc;
+      if (!pc || pc.connectionState !== "connected") continue;
+      try {
+        const report = await pc.getStats();
+        let rtt = null, height = null, fps = null;
+        report.forEach(s => {
+          if (s.type === "candidate-pair" && s.state === "succeeded" && s.nominated && s.currentRoundTripTime != null) rtt = s.currentRoundTripTime;
+          if (s.type === "inbound-rtp" && s.kind === "video") { height = s.frameHeight || height; fps = s.framesPerSecond || fps; }
+        });
+        const parts = [];
+        if (height && (peer.cam || peer.share)) parts.push(height + "p");
+        if (fps && (peer.cam || peer.share)) parts.push(Math.round(fps) + "fps");
+        if (rtt != null) parts.push(Math.round(rtt * 1000) + " ms");
+        if (peer.tile) peer.tile.querySelector(".tile-stat").textContent = parts.join(" · ");
+      } catch { /* stats are best-effort */ }
+    }
+  }, 2000);
 
   /* ================= signaling (WebSocket to app.bzg) ================= */
 
