@@ -1,8 +1,109 @@
+/*
+    Studio Five: multi-peer WebSocket signaling for a WebRTC mesh call
+    Runtime: Bonezegei Scripting Language v1.3.4 (`bonezegei --version`)
+
+    The server never touches media. It hands out five seats, tells every
+    browser who else is in the room, and relays SDP offers/answers and ICE
+    candidates between them. Each pair of browsers then streams directly
+    to each other (full mesh: 5 people = 10 peer connections).
+
+    Wire protocol (all JSON text frames on wss://<host>/signal):
+
+      server -> client
+        {"type":"welcome","id":7,"seat":2,"max":5,"peers":[{"id":3,"seat":1}]}
+        {"type":"peer-joined","id":9,"seat":3}
+        {"type":"peer-left","id":9,"seat":3}
+        {"type":"full","max":5}
+        {"from":3,"msg":{...}}            <- relayed message from client 3
+
+      client -> server
+        {"to":3,  ...}                     <- relay to one peer (offer/answer/ice/hello)
+        {"to":-1, ...}                     <- relay to everyone else in the room
+
+    Only the "to" field is read here; the rest of the payload is forwarded
+    byte-for-byte, so SDP is never re-serialised by the server.
+*/
+
 include("lib/http.bzg");
 
-var server = http(443);
-var peer1 = -1;
-var peer2 = -1;
+var PORT = 443;
+var MAX_PEERS = 5;
+var EMPTY = -1;
+var BROADCAST = -1;
+
+var server = http(PORT);
+
+// seats[i] holds the clientId sitting in seat i+1, or EMPTY
+var seats = [EMPTY, EMPTY, EMPTY, EMPTY, EMPTY];
+
+// ---------- seat helpers ----------
+
+function seatOf(clientId) {
+    var i;
+    for (i = 0; i < MAX_PEERS; i++) {
+        if (seats[i] == clientId) {
+            return i;
+        }
+    }
+    return EMPTY;
+}
+
+function freeSeat() {
+    var i;
+    for (i = 0; i < MAX_PEERS; i++) {
+        if (seats[i] == EMPTY) {
+            return i;
+        }
+    }
+    return EMPTY;
+}
+
+function headcount() {
+    var count = 0;
+    var i;
+    for (i = 0; i < MAX_PEERS; i++) {
+        if (seats[i] != EMPTY) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// [{"id":3,"seat":1},...] for everyone except `exceptId`
+function rosterJSON(exceptId) {
+    var out = "";
+    var i;
+    for (i = 0; i < MAX_PEERS; i++) {
+        if (seats[i] != EMPTY && seats[i] != exceptId) {
+            if (out != "") {
+                out = out + ",";
+            }
+            out = out + "{\"id\":" + seats[i] + ",\"seat\":" + (i + 1) + "}";
+        }
+    }
+    return "[" + out + "]";
+}
+
+function log(text) {
+    print("[signal " + headcount() + "/" + MAX_PEERS + "] " + text);
+}
+
+// ---------- fan-out ----------
+
+function sendToOthers(fromId, text) {
+    var i;
+    for (i = 0; i < MAX_PEERS; i++) {
+        if (seats[i] != EMPTY && seats[i] != fromId) {
+            server.send(seats[i], text);
+        }
+    }
+}
+
+function relay(fromId, toId, message) {
+    server.send(toId, "{\"from\":" + fromId + ",\"msg\":" + message + "}");
+}
+
+// ---------- HTTP ----------
 
 server.get = function (path, request) {
     if (path == "/") {
@@ -13,51 +114,68 @@ server.get = function (path, request) {
     }
 };
 
+// ---------- WebSocket signaling ----------
+
 server.onConnect = function (clientId, path) {
     if (path != "/signal") {
-        server.send(clientId, "invalid-path");
-    } else if (peer1 == -1) {
-        peer1 = clientId;
-        if (peer2 == -1) {
-            server.send(peer1, "waiting");
-        } else {
-            server.send(peer1, "ready");
-            server.send(peer2, "offer");
-        }
-    } else if (peer2 == -1) {
-        peer2 = clientId;
-        server.send(peer2, "ready");
-        server.send(peer1, "offer");
-    } else {
-        server.send(clientId, "full");
+        server.send(clientId, "{\"type\":\"invalid-path\"}");
+        return;
     }
+
+    var seat = freeSeat();
+    if (seat == EMPTY) {
+        server.send(clientId, "{\"type\":\"full\",\"max\":" + MAX_PEERS + "}");
+        log("client " + clientId + " turned away: room full");
+        return;
+    }
+
+    seats[seat] = clientId;
+
+    // the newcomer learns who is already here and will send each of them an offer
+    server.send(clientId, "{\"type\":\"welcome\",\"id\":" + clientId + ",\"seat\":" + (seat + 1) + ",\"max\":" + MAX_PEERS + ",\"peers\":" + rosterJSON(clientId) + "}");
+
+    // everyone else gets ready to answer that offer
+    sendToOthers(clientId, "{\"type\":\"peer-joined\",\"id\":" + clientId + ",\"seat\":" + (seat + 1) + "}");
+
+    log("client " + clientId + " took seat " + (seat + 1));
 };
 
 server.onData = function (message, clientId) {
-    if (clientId == peer1 && peer2 != -1) {
-        server.send(peer2, message);
-    } else if (clientId == peer2 && peer1 != -1) {
-        server.send(peer1, message);
+    if (seatOf(clientId) == EMPTY) {
+        return;
+    }
+
+    var to = EMPTY;
+    try {
+        to = parseJSON(message).to;
+    } catch (error) {
+        log("dropped message from client " + clientId + ": " + error);
+        return;
+    }
+
+    if (to == BROADCAST) {
+        sendToOthers(clientId, "{\"from\":" + clientId + ",\"msg\":" + message + "}");
+    } else if (to != clientId && seatOf(to) != EMPTY) {
+        relay(clientId, to, message);
     }
 };
 
 server.onDisconnect = function (clientId) {
-    if (clientId == peer1) {
-        peer1 = -1;
-        if (peer2 != -1) {
-            server.send(peer2, "peer-left");
-        }
-    } else if (clientId == peer2) {
-        peer2 = -1;
-        if (peer1 != -1) {
-            server.send(peer1, "peer-left");
-        }
+    var seat = seatOf(clientId);
+    if (seat == EMPTY) {
+        return;
     }
+
+    seats[seat] = EMPTY;
+    sendToOthers(clientId, "{\"type\":\"peer-left\",\"id\":" + clientId + ",\"seat\":" + (seat + 1) + "}");
+    log("client " + clientId + " left seat " + (seat + 1));
 };
 
+// ---------- start ----------
+
 if (server.enableTLS("cert/cert.pem", "cert/key.pem") == -1) {
-    print("TLS setup failed; the WebRTC server was not started.");
+    print("TLS setup failed: run `bash tools/make-cert.sh` to create cert/cert.pem and cert/key.pem.");
 } else {
-    print("WebRTC example listening on https://localhost");
+    print("Studio Five signaling on https://localhost (max " + MAX_PEERS + " seats, WebSocket path /signal)");
     server.run();
 }
