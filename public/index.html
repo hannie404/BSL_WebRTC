@@ -572,6 +572,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   const NAME_KEY = "studio5.name";
   const THEME_KEY = "studio5.theme";
   const BROADCAST = -1;
+  const RESYNC = -2;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const store = {
@@ -1279,6 +1280,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
 
     switch (message.type) {
       case "welcome": {
+        if (state.mySeat) break; // duplicate from a resync
         state.myId = message.id;
         state.mySeat = message.seat;
         if (!state.name) state.name = "Guest " + message.seat;
@@ -1368,6 +1370,14 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       state.signal = "open";
       renderReadouts();
       log("sys", "signal open");
+      // if the seat assignment never arrives, ask the server to repeat it
+      let tries = 0;
+      const resync = setInterval(() => {
+        if (session !== state.session || state.mySeat || socket.readyState !== WebSocket.OPEN) return clearInterval(resync);
+        if (++tries > 3) { clearInterval(resync); return endCall("The server never assigned a seat. Try joining again."); }
+        socket.send(JSON.stringify({ to: RESYNC }));
+        log("out", "resync · asking for seat again");
+      }, 2500);
     };
     socket.onmessage = event => {
       state.queue = state.queue.then(() => handle(event.data, session)).catch(error => {
