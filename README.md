@@ -214,11 +214,10 @@ docs/screenshots/      UI captures
 
 | Member | GitHub | Contributions |
 |---|---|---|
-| Annie Neshreen | [@hannie404](https://github.com/hannie404) | Multi-peer signaling in `app.bzg`, WebRTC mesh client, UI redesign, README |
-| _Member 2_ | _@username_ | _…_ |
-| _Member 3_ | _@username_ | _…_ |
-| _Member 4_ | _@username_ | _…_ |
-| _Member 5_ | _@username_ | _…_ |
+| Annie Neshreen | [@hannie404](https://github.com/hannie404) | Five-seat mesh signaling in `app.bzg` and the WebRTC mesh client, control-room redesign, mic meters, screen sharing, tile stats, signal log, device pickers, video settings, stalled-link recovery, TLS setup |
+| Theo Mata | [@theomata](https://github.com/theomata) | Backend: `GET /room` seat occupancy and lost-welcome recovery; spotlight layout with pinning and active speaker |
+| Jian Leigh L. Brigondo | [@jianleighqq](https://github.com/jianleighqq) | Audio settings (mic/speaker choice, mic and speaker tests, processing toggles) and virtual backgrounds |
+| A-Tasneem-M | [@A-Tasneem-M](https://github.com/A-Tasneem-M) | Light/dark theme toggle; documentation: README, SVG cards, screenshots |
 
 ## ▍ Demo video
 
