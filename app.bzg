@@ -19,6 +19,7 @@
       client -> server
         {"to":3,  ...}                     <- relay to one peer (offer/answer/ice/hello)
         {"to":-1, ...}                     <- relay to everyone else in the room
+        {"to":-2}                          <- resend my welcome (lost-frame recovery)
 
     Only the "to" field is read here; the rest of the payload is forwarded
     byte-for-byte, so SDP is never re-serialised by the server.
@@ -30,6 +31,7 @@ var PORT = 443;
 var MAX_PEERS = 5;
 var EMPTY = -1;
 var BROADCAST = -1;
+var RESYNC = -2;
 
 var server = http(PORT);
 
@@ -116,6 +118,11 @@ function sendToOthers(fromId, text) {
     }
 }
 
+function sendWelcome(clientId) {
+    var seat = seatOf(clientId);
+    server.send(clientId, "{\"type\":\"welcome\",\"id\":" + clientId + ",\"seat\":" + (seat + 1) + ",\"max\":" + MAX_PEERS + ",\"peers\":" + rosterJSON(clientId) + "}");
+}
+
 function relay(fromId, toId, message) {
     server.send(toId, "{\"from\":" + fromId + ",\"msg\":" + message + "}");
 }
@@ -152,7 +159,7 @@ server.onConnect = function (clientId, path) {
     seats[seat] = clientId;
 
     // the newcomer learns who is already here and will send each of them an offer
-    server.send(clientId, "{\"type\":\"welcome\",\"id\":" + clientId + ",\"seat\":" + (seat + 1) + ",\"max\":" + MAX_PEERS + ",\"peers\":" + rosterJSON(clientId) + "}");
+    sendWelcome(clientId);
 
     // everyone else gets ready to answer that offer
     sendToOthers(clientId, "{\"type\":\"peer-joined\",\"id\":" + clientId + ",\"seat\":" + (seat + 1) + "}");
@@ -173,7 +180,9 @@ server.onData = function (message, clientId) {
         return;
     }
 
-    if (to == BROADCAST) {
+    if (to == RESYNC) {
+        sendWelcome(clientId);
+    } else if (to == BROADCAST) {
         sendToOthers(clientId, "{\"from\":" + clientId + ",\"msg\":" + message + "}");
     } else if (to != clientId && seatOf(to) != EMPTY) {
         relay(clientId, to, message);
