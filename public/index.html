@@ -6,13 +6,15 @@
   <title>WebRTC video call</title>
   <style>
     :root { font-family: system-ui, sans-serif; color: #172033; background: #f2f5fa; }
-    body { max-width: 70rem; margin: auto; padding: 1.5rem; }
+    body { max-width: 80rem; margin: auto; padding: 1.5rem; }
     h1 { margin-bottom: .3rem; }
     p { color: #526179; }
-    .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+    .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
     figure { margin: 0; background: #172033; border-radius: .75rem; overflow: hidden; }
     video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #111827; }
-    figcaption { color: white; padding: .7rem 1rem; }
+    #local { transform: scaleX(-1); }
+    figcaption { color: white; padding: .7rem 1rem; display: flex; justify-content: space-between; gap: 1rem; }
+    figcaption small { color: #9aa7bd; }
     .controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
     button { padding: .75rem 1.2rem; border: 0; border-radius: .5rem; font: inherit; font-weight: 600; cursor: pointer; }
     #join { background: #1d4ed8; color: white; }
@@ -23,10 +25,9 @@
 </head>
 <body>
   <h1>Video call</h1>
-  <p>Two people can join this call. Allow camera and microphone access when prompted.</p>
-  <div class="videos">
-    <figure><video id="local" autoplay muted playsinline></video><figcaption>You</figcaption></figure>
-    <figure><video id="remote" autoplay playsinline></video><figcaption>Other participant</figcaption></figure>
+  <p>Up to five people can join this call, no login needed. Allow camera and microphone access when prompted.</p>
+  <div class="videos" id="videos">
+    <figure><video id="local" autoplay muted playsinline></video><figcaption><span id="me">You</span><small>local</small></figcaption></figure>
   </div>
   <div class="controls">
     <button id="join" type="button">Join call</button>
@@ -34,124 +35,142 @@
   </div>
   <p id="status" role="status">Ready to join.</p>
   <script>
+    // Five-seat mesh: the BSL server hands out seats and relays messages addressed with "to".
+    // The newcomer offers to everyone already seated; everyone else answers. One RTCPeerConnection per pair.
     const join = document.getElementById("join");
     const leave = document.getElementById("leave");
     const status = document.getElementById("status");
+    const videos = document.getElementById("videos");
     const localVideo = document.getElementById("local");
-    const remoteVideo = document.getElementById("remote");
+    const me = document.getElementById("me");
     const iceServers = [{ urls: "stun:stun.l.google.com:19302" }];
 
     let stream = null;
     let socket = null;
-    let peer = null;
-    let candidates = [];
+    let seat = null;
     let messages = Promise.resolve();
     let generation = 0;
+    const peers = new Map(); // client id -> { pc, seat, pending, figure, video }
 
     function setStatus(message) { status.textContent = message; }
+    function countLabel() { return (peers.size + 1) + " of 5 seats in use."; }
 
-    function closePeer() {
-      if (peer) peer.close();
-      peer = null;
-      candidates = [];
-      remoteVideo.srcObject = null;
+    function send(to, data) {
+      if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(Object.assign({ to }, data)));
     }
 
-    function cleanup(message) {
-      generation++;
-      if (socket) {
-        socket.onclose = null;
-        socket.close();
-      }
-      socket = null;
-      closePeer();
-      if (stream) stream.getTracks().forEach(track => track.stop());
-      stream = null;
-      localVideo.srcObject = null;
-      join.disabled = false;
-      leave.disabled = true;
-      setStatus(message);
+    function addPeer(id, peerSeat) {
+      if (peers.has(id)) return peers.get(id);
+      const figure = document.createElement("figure");
+      const video = document.createElement("video");
+      video.autoplay = true;
+      video.playsInline = true;
+      const caption = document.createElement("figcaption");
+      const name = document.createElement("span");
+      name.textContent = "Seat " + (peerSeat || "?");
+      const state = document.createElement("small");
+      state.textContent = "connecting…";
+      caption.append(name, state);
+      figure.append(video, caption);
+      videos.append(figure);
+      const peer = { pc: null, seat: peerSeat, pending: [], figure, video, state, stream: new MediaStream() };
+      video.srcObject = peer.stream;
+      peers.set(id, peer);
+      return peer;
     }
 
-    function send(data) {
-      if (!socket || socket.readyState !== WebSocket.OPEN) {
-        throw new Error("Signaling connection is not open.");
-      }
-      socket.send(JSON.stringify(data));
+    function removePeer(id) {
+      const peer = peers.get(id);
+      if (!peer) return;
+      if (peer.pc) peer.pc.close();
+      peer.figure.remove();
+      peers.delete(id);
     }
 
-    function createPeer() {
-      closePeer();
-      const current = new RTCPeerConnection({ iceServers });
-      peer = current;
-      stream.getTracks().forEach(track => current.addTrack(track, stream));
-      current.onicecandidate = event => {
-        if (peer === current && event.candidate && socket && socket.readyState === WebSocket.OPEN) {
-          send({ type: "candidate", candidate: event.candidate });
-        }
+    function connect(id, peer) {
+      const pc = new RTCPeerConnection({ iceServers });
+      peer.pc = pc;
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+      pc.onicecandidate = event => { if (peer.pc === pc && event.candidate) send(id, { kind: "ice", candidate: event.candidate }); };
+      pc.ontrack = event => {
+        if (peer.pc !== pc) return;
+        if (!peer.stream.getTracks().includes(event.track)) peer.stream.addTrack(event.track);
+        peer.video.srcObject = null;
+        peer.video.srcObject = peer.stream;
       };
-      current.ontrack = event => {
-        if (peer === current && event.streams[0]) remoteVideo.srcObject = event.streams[0];
+      pc.onconnectionstatechange = () => {
+        if (peer.pc !== pc) return;
+        peer.state.textContent = pc.connectionState;
+        if (pc.connectionState === "failed") setStatus("A connection failed; a TURN server may be required.");
       };
-      current.onconnectionstatechange = () => {
-        if (peer !== current) return;
-        if (current.connectionState === "connected") setStatus("Connected.");
-        if (current.connectionState === "failed") setStatus("Connection failed. Leave and try again; a TURN server may be required.");
-        if (current.connectionState === "disconnected") setStatus("Connection interrupted.");
-      };
-      return current;
+      return pc;
+    }
+
+    async function flush(peer) {
+      for (const candidate of peer.pending.splice(0)) await peer.pc.addIceCandidate(candidate).catch(() => {});
     }
 
     async function handleMessage(text, myGeneration) {
       if (myGeneration !== generation) return;
-      if (text === "waiting") {
-        setStatus("Waiting for another participant...");
-        return;
-      }
-      if (text === "ready") {
-        setStatus("Participant joined. Connecting...");
-        return;
-      }
-      if (text === "full" || text === "invalid-path") {
-        cleanup(text === "full" ? "The call already has two participants." : "Invalid signaling endpoint.");
-        return;
-      }
-      if (text === "peer-left") {
-        closePeer();
-        setStatus("Participant left. Waiting for someone to join...");
-        return;
-      }
-      if (text === "offer") {
-        const current = createPeer();
-        setStatus("Participant joined. Connecting...");
-        const offer = await current.createOffer();
-        if (myGeneration !== generation || peer !== current) return;
-        await current.setLocalDescription(offer);
-        if (myGeneration === generation && peer === current) send({ type: "offer", description: current.localDescription });
-        return;
-      }
       const message = JSON.parse(text);
-      if (message.type === "offer") {
-        const pending = candidates;
-        const current = createPeer();
-        candidates = pending;
-        await current.setRemoteDescription(message.description);
-        if (myGeneration !== generation || peer !== current) return;
-        for (const candidate of candidates) await current.addIceCandidate(candidate);
-        candidates = [];
-        const answer = await current.createAnswer();
-        await current.setLocalDescription(answer);
-        if (myGeneration === generation && peer === current) send({ type: "answer", description: current.localDescription });
-      } else if (message.type === "answer" && peer) {
-        const current = peer;
-        await current.setRemoteDescription(message.description);
-        if (myGeneration !== generation || peer !== current) return;
-        for (const candidate of candidates) await current.addIceCandidate(candidate);
-        candidates = [];
-      } else if (message.type === "candidate") {
-        if (peer && peer.remoteDescription) await peer.addIceCandidate(message.candidate);
-        else candidates.push(message.candidate);
+
+      if (message.from !== undefined) {
+        const from = message.from, msg = message.msg || {};
+        const peer = addPeer(from, null);
+        if (msg.kind === "offer") {
+          if (!peer.pc) connect(from, peer);
+          await peer.pc.setRemoteDescription(msg.description);
+          await flush(peer);
+          const answer = await peer.pc.createAnswer();
+          await peer.pc.setLocalDescription(answer);
+          send(from, { kind: "answer", description: peer.pc.localDescription });
+        } else if (msg.kind === "answer" && peer.pc) {
+          await peer.pc.setRemoteDescription(msg.description);
+          await flush(peer);
+        } else if (msg.kind === "ice" && msg.candidate) {
+          if (peer.pc && peer.pc.remoteDescription) await peer.pc.addIceCandidate(msg.candidate).catch(() => {});
+          else peer.pending.push(msg.candidate);
+        }
+        return;
       }
+
+      if (message.type === "welcome") {
+        seat = message.seat;
+        me.textContent = "You · seat " + seat;
+        for (const p of message.peers) {
+          const peer = addPeer(p.id, p.seat);
+          const pc = connect(p.id, peer);
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          send(p.id, { kind: "offer", description: pc.localDescription });
+        }
+        setStatus(message.peers.length ? "Connecting to " + message.peers.length + " participant(s)… " + countLabel() : "Waiting for others to join… " + countLabel());
+      } else if (message.type === "peer-joined") {
+        addPeer(message.id, message.seat);
+        setStatus("Seat " + message.seat + " joined. " + countLabel());
+      } else if (message.type === "peer-left") {
+        removePeer(message.id);
+        setStatus("Seat " + message.seat + " left. " + countLabel());
+      } else if (message.type === "full") {
+        cleanup("The call is full (" + message.max + " people).");
+      } else if (message.type === "invalid-path") {
+        cleanup("Invalid signaling endpoint.");
+      }
+    }
+
+    function cleanup(message) {
+      generation++;
+      if (socket) { socket.onclose = null; socket.close(); }
+      socket = null;
+      for (const id of [...peers.keys()]) removePeer(id);
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream = null;
+      seat = null;
+      localVideo.srcObject = null;
+      me.textContent = "You";
+      join.disabled = false;
+      leave.disabled = true;
+      setStatus(message);
     }
 
     join.addEventListener("click", async () => {
@@ -161,10 +180,7 @@
       setStatus("Requesting camera and microphone...");
       try {
         const acquired = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        if (myGeneration !== generation) {
-          acquired.getTracks().forEach(track => track.stop());
-          return;
-        }
+        if (myGeneration !== generation) { acquired.getTracks().forEach(track => track.stop()); return; }
         stream = acquired;
         localVideo.srcObject = stream;
         socket = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/signal`);
@@ -172,13 +188,10 @@
         socket.onmessage = event => {
           messages = messages.then(() => handleMessage(event.data, myGeneration)).catch(error => {
             console.error("WebRTC signaling error:", error);
-            if (myGeneration === generation) cleanup("Signaling failed. Leave and try again.");
           });
         };
         socket.onerror = () => setStatus("Could not connect to the signaling server.");
-        socket.onclose = () => {
-          if (myGeneration === generation) cleanup("Signaling disconnected. Please join again.");
-        };
+        socket.onclose = () => { if (myGeneration === generation) cleanup("Signaling disconnected. Please join again."); };
       } catch (error) {
         console.error("Could not start call:", error);
         if (myGeneration === generation) cleanup("Could not access camera or microphone, or start signaling.");
