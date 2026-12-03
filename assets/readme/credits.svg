@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 72" width="1200" height="72" role="img" aria-label="Built on the Bonezegei Scripting Language v1.3.4 by Jofel A. Batutay. Forked from msuiit-ph/BSL_WebRTC.">
+  <title>Built on BSL v1.3.4</title>
+
+  <!--
+    STUDIO FIVE · CARD 04 · CREDITS
+    The shortest plate: the runtime, its author and the starter repo,
+    each behind a hand-drawn mark in the set's own stroke.
+  -->
+
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    .body { font-family: "Barlow", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+    .tw { animation: tw 2.4s ease-in-out infinite; transform-origin: 1094px 36px }
+    @keyframes tw { 50% { transform: rotate(14deg) scale(1.12) } }
+    @media (prefers-reduced-motion: reduce) { .tw { animation: none } }
+  </style>
+
+  <rect width="1200" height="72" rx="12" fill="#0a0d10"/>
+  <rect x=".5" y=".5" width="1199" height="71" rx="11.5" fill="none" stroke="#232c35"/>
+
+  <!-- runtime mark: a .bzg brace -->
+  <g transform="translate(40 36)">
+    <g transform="skewX(-12)"><rect x="-4" y="-16" width="40" height="32" rx="5" fill="none" stroke="#eef3f6" stroke-width="1.6"/></g>
+    <text x="14" y="5" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#ff4d5e">{ }</text>
+  </g>
+  <text x="96" y="32" class="mono" font-size="11" font-weight="700" letter-spacing="1.6" fill="#93a0ac">RUNTIME</text>
+  <text x="96" y="50" class="body" font-size="15" font-weight="600" fill="#eef3f6">Bonezegei Scripting Language v1.3.4 · Jofel A. Batutay</text>
+
+  <path d="M560 18v36" stroke="#232c35" stroke-width="1.5"/>
+
+  <!-- fork mark -->
+  <g transform="translate(596 36)" fill="none" stroke="#4cc2ff" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="-6" cy="-10" r="3.5"/><circle cx="8" cy="-10" r="3.5"/><circle cx="-6" cy="11" r="3.5"/>
+    <path d="M-6 -6.5V7.5M8 -6.5c0 7-14 6-14 12"/>
+  </g>
+  <text x="624" y="32" class="mono" font-size="11" font-weight="700" letter-spacing="1.6" fill="#93a0ac">FORKED FROM</text>
+  <text x="624" y="50" class="mono" font-size="14" font-weight="700" fill="#eef3f6">msuiit-ph/BSL_WebRTC</text>
+
+  <path d="M900 18v36" stroke="#232c35" stroke-width="1.5"/>
+
+  <!-- star mark -->
+  <path class="tw" d="M1094 22l3.9 8 8.8 1.3-6.4 6.2 1.5 8.7-7.8-4.1-7.8 4.1 1.5-8.7-6.4-6.2 8.8-1.3z" fill="#ffc233"/>
+  <text x="936" y="32" class="mono" font-size="11" font-weight="700" letter-spacing="1.6" fill="#93a0ac">SUPPORT BSL</text>
+  <text x="936" y="50" class="body" font-size="15" font-weight="600" fill="#eef3f6">Star the repo</text>
+  <text x="1160" y="44" text-anchor="end" class="mono" font-size="12" font-weight="700" fill="#ffc233">.bzg</text>
+</svg>

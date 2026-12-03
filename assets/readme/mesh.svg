@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="Architecture: the BSL server relays signaling over WebSocket to five browsers, which stream media directly to each other over ten peer-to-peer links">
+  <title>How Studio Five is wired</title>
+
+  <!--
+    STUDIO FIVE · CARD 03 · WIRING
+
+    Two networks on one plate. Dashed cyan: the WebSocket signaling the
+    BSL server carries (introductions only). Solid red: the ten WebRTC
+    links the browsers open to each other, which carry all audio/video.
+    The server never sees a media packet, and the drawing keeps the two
+    colours apart for that reason.
+  -->
+
+  <style>
+    .disp { font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif; font-stretch: condensed; font-weight: 700; font-style: italic; }
+    .body { font-family: "Barlow", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    .sig { stroke-dasharray: 4 7; animation: sig 1.6s linear infinite }
+    @keyframes sig { to { stroke-dashoffset: -22 } }
+    .media { stroke-dasharray: 14 260; animation: media 3s linear infinite }
+    @keyframes media { from { stroke-dashoffset: 274 } to { stroke-dashoffset: 0 } }
+    .m2 { animation-delay: -.3s } .m3 { animation-delay: -.6s } .m4 { animation-delay: -.9s } .m5 { animation-delay: -1.2s }
+    .m6 { animation-delay: -1.5s } .m7 { animation-delay: -1.8s } .m8 { animation-delay: -2.1s } .m9 { animation-delay: -2.4s } .m10 { animation-delay: -2.7s }
+    @media (prefers-reduced-motion: reduce) { .sig, .media { animation: none } .media { stroke-dasharray: none; opacity: .6 } }
+  </style>
+
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect y="3" width="4" height="1" fill="#eef3f6" opacity=".03"/></pattern>
+  </defs>
+
+  <rect width="1200" height="520" rx="14" fill="#0a0d10"/>
+  <rect width="1200" height="520" rx="14" fill="url(#scan)"/>
+  <rect x=".5" y=".5" width="1199" height="519" rx="13.5" fill="none" stroke="#232c35"/>
+
+  <!-- heading -->
+  <path d="M46 44h18l-5 18H41z" fill="#ff4d5e"/>
+  <text x="76" y="59" class="mono" font-size="12" font-weight="700" letter-spacing="2.2" fill="#ff8c97">FIG. B · WIRING</text>
+  <text x="44" y="104" class="disp" font-size="40" fill="#eef3f6">ONE SERVER INTRODUCES. FIVE BROWSERS TALK.</text>
+
+  <!-- server -->
+  <g transform="translate(44 168)">
+    <rect width="270" height="230" rx="12" fill="#12171c" stroke="#eef3f6" stroke-width="1.5"/>
+    <rect width="270" height="40" rx="12" fill="#eef3f6"/><rect y="28" width="270" height="12" fill="#eef3f6"/>
+    <text x="16" y="27" class="mono" font-size="14" font-weight="700" fill="#0a0d10">app.bzg</text>
+    <text x="254" y="27" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#0a0d10">BSL v1.3.4</text>
+    <g class="mono" font-size="12" fill="#93a0ac">
+      <text x="16" y="66">https://host/        index.html</text>
+      <text x="16" y="88">https://host/room    occupancy</text>
+      <text x="16" y="110">wss://host/signal    relay</text>
+    </g>
+    <text x="16" y="146" class="body" font-size="10" font-weight="600" letter-spacing="1.4" fill="#93a0ac">SEATS ARRAY</text>
+    <g class="mono" font-size="13" font-weight="700" text-anchor="middle">
+      <g transform="translate(16 156)"><rect width="42" height="28" rx="4" fill="#0e2e1d" stroke="#3ddc84"/><text x="21" y="19" fill="#3ddc84">0</text></g>
+      <g transform="translate(64 156)"><rect width="42" height="28" rx="4" fill="#0e2e1d" stroke="#3ddc84"/><text x="21" y="19" fill="#3ddc84">1</text></g>
+      <g transform="translate(112 156)"><rect width="42" height="28" rx="4" fill="#0e2e1d" stroke="#3ddc84"/><text x="21" y="19" fill="#3ddc84">2</text></g>
+      <g transform="translate(160 156)"><rect width="42" height="28" rx="4" fill="#0e2e1d" stroke="#3ddc84"/><text x="21" y="19" fill="#3ddc84">3</text></g>
+      <g transform="translate(208 156)"><rect width="42" height="28" rx="4" fill="#0e2e1d" stroke="#3ddc84"/><text x="21" y="19" fill="#3ddc84">4</text></g>
+    </g>
+    <text x="16" y="212" class="mono" font-size="11" fill="#93a0ac">a 6th client gets {"type":"full"}</text>
+  </g>
+
+  <!-- signaling: server → each browser -->
+  <g stroke="#4cc2ff" stroke-width="2" fill="none" class="sig">
+    <path d="M314 283C400 283 440 150 552 150"/>
+    <path d="M314 283C400 200 560 200 712 250"/>
+    <path d="M314 283C420 330 540 470 654 440"/>
+    <path d="M314 283C360 340 380 430 452 430"/>
+    <path d="M314 283C340 283 360 262 392 262"/>
+  </g>
+
+  <!-- media: ten peer links -->
+  <g stroke="#ff4d5e" stroke-width="2" opacity=".28" fill="none">
+    <path d="M600 150L760 262M600 150L700 430M600 150L500 430M600 150L440 262M760 262L700 430M760 262L500 430M760 262L440 262M700 430L500 430M700 430L440 262M500 430L440 262"/>
+  </g>
+  <g stroke="#ff4d5e" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <path class="media" d="M600 150L760 262"/><path class="media m2" d="M600 150L700 430"/><path class="media m3" d="M600 150L500 430"/>
+    <path class="media m4" d="M600 150L440 262"/><path class="media m5" d="M760 262L700 430"/><path class="media m6" d="M760 262L500 430"/>
+    <path class="media m7" d="M760 262L440 262"/><path class="media m8" d="M700 430L500 430"/><path class="media m9" d="M700 430L440 262"/><path class="media m10" d="M500 430L440 262"/>
+  </g>
+
+  <!-- browsers -->
+  <g class="mono" font-size="12" font-weight="700" letter-spacing="1">
+    <g transform="translate(600 150)"><g transform="skewX(-12)"><rect x="-46" y="-18" width="92" height="36" rx="6" fill="#12171c" stroke="#eef3f6" stroke-width="1.5"/></g><circle cx="-26" r="5" fill="#3ddc84"/><text x="-14" y="4" fill="#eef3f6">CAM 1</text></g>
+    <g transform="translate(760 262)"><g transform="skewX(-12)"><rect x="-46" y="-18" width="92" height="36" rx="6" fill="#12171c" stroke="#eef3f6" stroke-width="1.5"/></g><circle cx="-26" r="5" fill="#3ddc84"/><text x="-14" y="4" fill="#eef3f6">CAM 2</text></g>
+    <g transform="translate(700 430)"><g transform="skewX(-12)"><rect x="-46" y="-18" width="92" height="36" rx="6" fill="#12171c" stroke="#eef3f6" stroke-width="1.5"/></g><circle cx="-26" r="5" fill="#ff4d5e"/><text x="-14" y="4" fill="#eef3f6">CAM 3</text></g>
+    <g transform="translate(500 430)"><g transform="skewX(-12)"><rect x="-46" y="-18" width="92" height="36" rx="6" fill="#12171c" stroke="#eef3f6" stroke-width="1.5"/></g><circle cx="-26" r="5" fill="#3ddc84"/><text x="-14" y="4" fill="#eef3f6">CAM 4</text></g>
+    <g transform="translate(440 262)"><g transform="skewX(-12)"><rect x="-46" y="-18" width="92" height="36" rx="6" fill="#12171c" stroke="#eef3f6" stroke-width="1.5"/></g><circle cx="-26" r="5" fill="#3ddc84"/><text x="-14" y="4" fill="#eef3f6">CAM 5</text></g>
+  </g>
+
+  <!-- join sequence -->
+  <g transform="translate(860 150)">
+    <text class="body" font-size="10" font-weight="600" letter-spacing="1.4" fill="#93a0ac">WHEN SOMEONE TAKES A SEAT</text>
+    <g class="body" font-size="15" fill="#eef3f6">
+      <g transform="translate(0 30)"><rect width="22" height="22" rx="5" fill="#eef3f6"/><text x="11" y="16" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#0a0d10">1</text><text x="34" y="16">Server: <tspan class="mono" font-size="13" fill="#4cc2ff">welcome</tspan> + roster</text></g>
+      <g transform="translate(0 70)"><rect width="22" height="22" rx="5" fill="#eef3f6"/><text x="11" y="16" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#0a0d10">2</text><text x="34" y="16">Others: <tspan class="mono" font-size="13" fill="#4cc2ff">peer-joined</tspan></text></g>
+      <g transform="translate(0 110)"><rect width="22" height="22" rx="5" fill="#eef3f6"/><text x="11" y="16" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#0a0d10">3</text><text x="34" y="16">Newcomer offers each peer</text></g>
+      <g transform="translate(0 150)"><rect width="22" height="22" rx="5" fill="#eef3f6"/><text x="11" y="16" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#0a0d10">4</text><text x="34" y="16">Peers answer, trade ICE</text></g>
+      <g transform="translate(0 190)"><rect width="22" height="22" rx="5" fill="#ff4d5e"/><text x="11" y="16" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#fff">5</text><text x="34" y="16">Media flows peer to peer</text></g>
+    </g>
+    <g transform="translate(0 258)" class="mono" font-size="11" letter-spacing=".8">
+      <path d="M0 6h30" stroke="#4cc2ff" stroke-width="2" stroke-dasharray="4 5"/><text x="40" y="10" fill="#93a0ac">SIGNALING · WSS</text>
+      <path d="M0 30h30" stroke="#ff4d5e" stroke-width="3"/><text x="40" y="34" fill="#93a0ac">MEDIA · DTLS-SRTP</text>
+    </g>
+  </g>
+</svg>
