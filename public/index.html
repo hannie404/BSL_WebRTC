@@ -13,7 +13,7 @@
 <style>
 /* Studio Five: the call as a five-camera broadcast control room.
    Every participant is a camera channel with a tally light, names sit on skewed lower thirds,
-   the masthead is a timecode readout strip, empty air is colour bars.
+   the masthead is a timecode readout strip, empty air is colour bars, settings is the engineering bay.
    Red = tally / on air, green = preview / healthy link, cyan = signal / data, amber = stamps. */
 :root{
   color-scheme:light;
@@ -21,7 +21,7 @@
   --brand:#E0243A; --brand-ink:#B3142A; --brand-soft:#FCE0E4;
   --go:#11965A; --go-soft:#D8F2E5; --signal:#0A7FC0; --signal-soft:#DCEEF9; --label:#F0A500; --label-ink:#6B4A00; --label-soft:#FFF1CC;
   --focus:#4C3BE0;
-  --monitor:#0A0D10; --monitor-2:#141A20; --monitor-ink:#EEF3F6; --monitor-muted:#93A0AC; --monitor-line:rgba(238,243,246,.16);
+  --monitor:#0A0D10; --monitor-2:#141A20; --monitor-3:#1B232B; --monitor-ink:#EEF3F6; --monitor-muted:#93A0AC; --monitor-line:rgba(238,243,246,.14);
   --shadow-1:0 1px 0 rgba(14,19,23,.04),0 6px 18px -10px rgba(14,19,23,.22);
   --shadow-2:0 24px 60px -28px rgba(14,19,23,.55);
   --font-display:"Barlow Condensed","Arial Narrow",ui-sans-serif,system-ui,sans-serif;
@@ -38,7 +38,7 @@
   --brand:#FF4D5E; --brand-ink:#FF8C97; --brand-soft:#3A1017;
   --go:#3DDC84; --go-soft:#0E2E1D; --signal:#4CC2FF; --signal-soft:#0C2636; --label:#FFC233; --label-ink:#FFD878; --label-soft:#33270A;
   --focus:#9C8CFF;
-  --monitor:#05070A; --monitor-2:#0E1318;
+  --monitor:#05070A; --monitor-2:#0E1318; --monitor-3:#151C23;
   --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.85);
   --shadow-2:0 30px 80px -30px rgba(0,0,0,.95);
 }}
@@ -48,7 +48,7 @@
   --brand:#FF4D5E; --brand-ink:#FF8C97; --brand-soft:#3A1017;
   --go:#3DDC84; --go-soft:#0E2E1D; --signal:#4CC2FF; --signal-soft:#0C2636; --label:#FFC233; --label-ink:#FFD878; --label-soft:#33270A;
   --focus:#9C8CFF;
-  --monitor:#05070A; --monitor-2:#0E1318;
+  --monitor:#05070A; --monitor-2:#0E1318; --monitor-3:#151C23;
   --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.85);
   --shadow-2:0 30px 80px -30px rgba(0,0,0,.95);
 }
@@ -60,15 +60,17 @@ p{margin:0}
 code,kbd,.mono{font-family:var(--font-mono)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:disabled{cursor:not-allowed}
-input{font:inherit;color:var(--ink)}
+input,select{font:inherit;color:var(--ink)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
+.label{font:600 10px/1 var(--font-body);color:var(--ink-muted);text-transform:uppercase;letter-spacing:.12em}
 
 /* ---------- app frame ---------- */
 .app{min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
 body[data-view="call"] .app{height:100dvh;overflow:hidden}
+#main{min-height:0;display:grid}
 
 /* ---------- masthead: the gallery readout ---------- */
 .mast{position:relative;background:linear-gradient(180deg,var(--bg-deep),var(--bg));border-bottom:1px solid var(--line);overflow:hidden;padding:var(--space-4) max(16px,env(safe-area-inset-right)) var(--space-4) max(16px,env(safe-area-inset-left))}
@@ -102,7 +104,6 @@ body[data-view="call"] .onair i{animation:blink 1.2s steps(2) infinite}
 
 /* ---------- seat rail: five channels ---------- */
 .rail{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--space-3);padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:1px solid var(--line)}
-.rail-label{font:600 10px/1 var(--font-body);color:var(--ink-muted);text-transform:uppercase;letter-spacing:.12em}
 .seats{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;list-style:none;margin:0;padding:2px}
 .seats::-webkit-scrollbar{display:none}
 .seat{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--space-2);height:32px;padding:0 var(--space-3);font-size:var(--text-13);font-weight:600;color:var(--ink-muted);white-space:nowrap;isolation:isolate}
@@ -119,89 +120,110 @@ body[data-view="call"] .onair i{animation:blink 1.2s steps(2) infinite}
 .is-live .tally{background:var(--brand);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 30%,transparent)}
 .is-you .tally{border-color:var(--bg)}
 
-/* ---------- lobby: the green room ---------- */
-.lobby{width:100%;max-width:1200px;margin:0 auto;padding:var(--space-6) max(16px,env(safe-area-inset-right)) var(--space-7) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-6);align-items:start}
-body[data-view="call"] .lobby{display:none}
-.monitor{position:relative;border-radius:var(--radius-panel);background:var(--monitor);box-shadow:var(--shadow-2);overflow:hidden;border:1px solid var(--line)}
-.monitor-screen{position:relative;aspect-ratio:16/9;background:var(--monitor);overflow:hidden}
-.monitor-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.bars{position:absolute;inset:0;display:grid;grid-template-rows:68% 8% 24%;background:var(--monitor)}
+/* ---------- shared monitor parts ---------- */
+.bars{position:absolute;inset:0;display:grid;grid-template-rows:67% 8% 25%;background:var(--monitor)}
 .bars i{display:block;background:linear-gradient(90deg,#c0c0c0 0 14.28%,#c0c000 0 28.57%,#00c0c0 0 42.85%,#00c000 0 57.14%,#c000c0 0 71.42%,#c00000 0 85.71%,#0000c0 0)}
 .bars i:nth-child(2){background:linear-gradient(90deg,#0000c0 0 14.28%,#131313 0 28.57%,#c000c0 0 42.85%,#131313 0 57.14%,#00c0c0 0 71.42%,#131313 0 85.71%,#c0c0c0 0)}
 .bars i:nth-child(3){background:linear-gradient(90deg,#00214c 0 17.8%,#fff 0 35.7%,#32006a 0 53.5%,#131313 0 85.7%,#090909 0 89.3%,#1d1d1d 0)}
-.bars::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--monitor) 55%,transparent)}
-.bars-label{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--space-3);z-index:1;text-align:center;color:#fff;padding:var(--space-4)}
-.bars-label b{font:italic 700 var(--text-28)/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;background:rgba(0,0,0,.72);transform:skewX(var(--skew))}
-.bars-label small{font:500 var(--text-12)/1.4 var(--font-mono);color:#e6e6e6;max-width:40ch;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:4px}
+.bars::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--monitor) 62%,transparent)}
 .safe{position:absolute;inset:14px;pointer-events:none;z-index:2}
-.safe::before,.safe::after{content:"";position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.55)}
+.safe::before,.safe::after,.safe i::before,.safe i::after{content:"";position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.55)}
 .safe::before{left:0;top:0;border-right:0;border-bottom:0}
 .safe::after{right:0;bottom:0;border-left:0;border-top:0}
-.safe i::before,.safe i::after{content:"";position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.55)}
 .safe i::before{right:0;top:0;border-left:0;border-bottom:0}
 .safe i::after{left:0;bottom:0;border-right:0;border-top:0}
-.monitor-strip{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--monitor-2);color:var(--monitor-ink);border-top:1px solid var(--monitor-line);flex-wrap:wrap}
-.monitor-strip .grow{flex:1}
+html:not([data-mirror="off"]) .mirrorable{transform:scaleX(-1)}
 .vu{display:grid;grid-auto-flow:column;gap:2px;align-items:end;height:16px}
 .vu i{width:4px;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:1px;height:100%;transition:background-color 60ms}
 .vu i.on{background:var(--go)}.vu i.on.hot{background:var(--label)}.vu i.on.peak{background:var(--brand)}
-.vu-label{font:600 var(--text-11)/1 var(--font-mono);letter-spacing:.1em;color:var(--monitor-muted);text-transform:uppercase}
-.toggle{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--radius-control);border:1px solid var(--monitor-line);background:rgba(255,255,255,.04);color:var(--monitor-ink);font-size:var(--text-13);font-weight:600;transition:background-color 160ms,border-color 160ms}
-.toggle:hover{border-color:rgba(255,255,255,.4)}
-.toggle[aria-pressed="false"]{background:var(--brand);border-color:var(--brand);color:#fff}
-.toggle:disabled{opacity:.45}
-.toggle .off{display:none}.toggle[aria-pressed="false"] .on{display:none}.toggle[aria-pressed="false"] .off{display:block}
-.preview-btn{position:relative;z-index:3;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:var(--radius-control);background:#fff;color:#0E1317;font-weight:700;font-size:var(--text-14)}
-.preview-btn:hover{background:#e9edf1}
 
-.desk{display:grid;gap:var(--space-5);align-content:start}
+/* ---------- lobby: the green room ---------- */
+.lobby{width:100%;max-width:1240px;margin:0 auto;padding:var(--space-6) max(16px,env(safe-area-inset-right)) var(--space-7) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-5) var(--space-6);align-items:stretch;align-content:start}
+body[data-view="call"] .lobby{display:none}
+.lobby-head{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-3) var(--space-6);align-items:flex-end}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 var(--text-11)/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brand-ink)}
 .eyebrow::before{content:"";width:18px;height:3px;background:var(--brand);transform:skewX(var(--skew))}
-.desk h1{font-size:var(--text-56);font-style:italic;text-transform:uppercase;margin-top:var(--space-3)}
-.desk h1 em{font-style:italic;color:var(--brand)}
-.lede{font-size:var(--text-15);color:var(--ink-muted);max-width:52ch;margin-top:var(--space-3)}
-.join-card{padding:var(--space-5);display:grid;gap:var(--space-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--shadow-1);position:relative;overflow:hidden}
+.lobby-head h1{font-size:var(--text-56);font-style:italic;text-transform:uppercase;margin-top:var(--space-3);white-space:nowrap}
+.lobby-head h1 em{font-style:italic;color:var(--brand)}
+.lede{font-size:var(--text-15);color:var(--ink-muted);max-width:48ch;padding-bottom:6px}
+
+.monitor{display:flex;flex-direction:column;border-radius:var(--radius-panel);background:var(--monitor-2);box-shadow:var(--shadow-2);overflow:hidden;border:1px solid var(--line);min-width:0}
+.monitor-screen{position:relative;aspect-ratio:16/9;background:var(--monitor);overflow:hidden}
+.monitor-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nosig{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:var(--space-5)}
+.nosig-card{display:grid;justify-items:center;gap:var(--space-3);width:min(360px,100%);padding:var(--space-5) var(--space-5) var(--space-4);background:rgba(5,7,10,.82);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-panel);text-align:center;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nosig-card b{font:italic 700 var(--text-28)/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase}
+.nosig-card p{font-size:var(--text-13);color:#cfd6dc;line-height:1.45}
+.white-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:var(--radius-control);background:#fff;color:#0E1317;font-weight:700;font-size:var(--text-14);margin-top:4px}
+.white-btn:hover{background:#e6ebf0}
+.monitor-desk{display:grid;gap:10px;padding:var(--space-3) var(--space-4) var(--space-4);color:var(--monitor-ink);border-top:1px solid var(--monitor-line)}
+.desk-row{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.desk-row .grow{flex:1}
+.toggle{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:var(--radius-control);border:1px solid var(--monitor-line);background:rgba(255,255,255,.04);color:var(--monitor-ink);font-size:var(--text-13);font-weight:600;transition:background-color 160ms,border-color 160ms;white-space:nowrap}
+.toggle:hover{border-color:rgba(255,255,255,.4)}
+.toggle[aria-pressed="false"][data-flip]{background:var(--brand);border-color:var(--brand);color:#fff}
+.toggle:disabled{opacity:.45}
+.toggle .off{display:none}.toggle[aria-pressed="false"][data-flip] .on{display:none}.toggle[aria-pressed="false"][data-flip] .off{display:block}
+.vu-wrap{display:inline-flex;align-items:center;gap:10px;color:var(--monitor-muted)}
+.vu-wrap .label{color:var(--monitor-muted)}
+.devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+.dev{position:relative;display:flex;align-items:center;min-width:0;height:38px;border:1px solid var(--monitor-line);border-radius:var(--radius-control);background:var(--monitor-3);color:var(--monitor-ink);transition:border-color 160ms}
+.dev:hover,.dev:focus-within{border-color:rgba(255,255,255,.4)}
+.dev svg.i{position:absolute;left:10px;width:16px;height:16px;color:var(--monitor-muted);pointer-events:none}
+.dev::after{content:"";position:absolute;right:12px;top:14px;width:6px;height:6px;border-right:1.8px solid var(--monitor-muted);border-bottom:1.8px solid var(--monitor-muted);transform:rotate(45deg);pointer-events:none}
+.dev select{appearance:none;-webkit-appearance:none;width:100%;height:100%;min-width:0;padding:0 28px 0 34px;border:0;background:transparent;color:inherit;font-size:var(--text-13);font-weight:500;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer}
+.dev select:focus{outline:none}
+.dev select option{background:var(--surface);color:var(--ink)}
+
+.join-card{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-5);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--shadow-1);position:relative;overflow:hidden;min-width:0}
 .field{display:grid;gap:6px}
-.field label{font:600 10px/1 var(--font-body);color:var(--ink-muted);text-transform:uppercase;letter-spacing:.12em}
-.field-row{display:flex;gap:var(--space-2)}
-.field input{flex:1;min-width:0;height:46px;padding:0 14px;font:600 var(--text-18)/1 var(--font-body);background:var(--surface-2);border:1.5px solid var(--line-strong);border-radius:var(--radius-control)}
-.field input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+.field>input{width:100%;height:46px;padding:0 14px;font:600 var(--text-18)/1 var(--font-body);background:var(--surface-2);border:1.5px solid var(--line-strong);border-radius:var(--radius-control)}
+.field>input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
 .field small{font-size:var(--text-12);color:var(--ink-muted)}
-.go{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;font:italic 700 var(--text-22)/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:#fff;isolation:isolate;width:100%}
+.go{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;font:italic 700 var(--text-22)/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:#fff;isolation:isolate;width:calc(100% - 6px)}
 .go::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--brand);border-radius:6px;transform:skewX(var(--skew));box-shadow:4px 4px 0 var(--ink);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
 .go:hover::before{box-shadow:6px 6px 0 var(--ink)}
 .go:active::before{transform:skewX(var(--skew)) translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .go:disabled{color:color-mix(in srgb,#fff 70%,transparent)}
 .go:disabled::before{background:var(--line-strong);box-shadow:4px 4px 0 var(--line)}
-.room{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--space-4);align-items:center;padding-top:var(--space-4);border-top:1px dashed var(--line)}
-.room-count{font:italic 700 var(--text-44)/1 var(--font-display)}
+.preflight{list-style:none;margin:0;padding:var(--space-3) 0 0;border-top:1px dashed var(--line);display:grid;gap:8px}
+.preflight li{display:grid;grid-template-columns:18px 84px minmax(0,1fr);gap:var(--space-2);align-items:center;font-size:var(--text-13)}
+.preflight .ck{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line-strong);display:grid;place-items:center}
+.preflight .ok .ck{background:var(--go);border-color:var(--go)}
+.preflight .ok .ck::after{content:"";width:4px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(45deg)}
+.preflight .warn .ck{border-color:var(--label);background:var(--label-soft)}
+.preflight .k{font:600 var(--text-11)/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.preflight .v{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room{margin-top:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-1) var(--space-4);align-items:center;padding-top:var(--space-4);border-top:1px dashed var(--line)}
+.room-count{grid-row:span 2;font:italic 700 var(--text-44)/1 var(--font-display)}
 .room-count small{font-size:var(--text-22);color:var(--ink-muted)}
 .room-seats{display:flex;gap:6px}
 .room-seats i{width:22px;height:12px;border:1.5px solid var(--line-strong);border-radius:2px;transform:skewX(var(--skew))}
 .room-seats i.on{background:var(--go);border-color:var(--go)}
-.room-note{font-size:var(--text-12);color:var(--ink-muted);grid-column:2}
-.stamp{position:absolute;right:18px;top:18px;display:inline-grid;place-items:center;padding:8px 14px;border:3px double currentColor;border-radius:8px;font:700 var(--text-18)/1.05 var(--font-display);letter-spacing:.08em;text-transform:uppercase;text-align:center;transform:rotate(-8deg);color:var(--brand-ink);background:var(--brand-soft)}
-.stamp small{display:block;font:600 9.5px/1.2 var(--font-mono);letter-spacing:.14em;margin-top:3px}
+.room-note{font-size:var(--text-12);color:var(--ink-muted)}
+.stamp{position:absolute;right:16px;top:14px;display:inline-grid;place-items:center;padding:6px 12px;border:3px double currentColor;border-radius:8px;font:700 var(--text-15)/1.05 var(--font-display);letter-spacing:.08em;text-transform:uppercase;text-align:center;transform:rotate(-8deg);color:var(--brand-ink);background:var(--brand-soft);z-index:2}
+.stamp small{display:block;font:600 9px/1.2 var(--font-mono);letter-spacing:.14em;margin-top:3px}
 .alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2);padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-control);background:var(--brand-soft);font-size:var(--text-13);color:var(--ink)}
-.alert b{font-weight:700}
 .invite{display:grid;gap:6px}
 .invite-row{display:flex;align-items:center;gap:var(--space-2);min-width:0}
 .invite-url{flex:1;min-width:0;height:36px;display:flex;align-items:center;padding:0 10px;font:500 var(--text-13)/1 var(--font-mono);color:var(--signal);background:var(--signal-soft);border-radius:var(--radius-control);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface);font-size:var(--text-13);font-weight:600;color:var(--ink);white-space:nowrap;transition:border-color 160ms}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface);font-size:var(--text-13);font-weight:600;color:var(--ink);white-space:nowrap;transition:border-color 160ms,background-color 160ms}
 .button:hover{border-color:var(--ink)}
-.specs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3) var(--space-4)}
+.button-primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.button:disabled{opacity:.5}
+.specs{grid-column:1/-1;list-style:none;margin:var(--space-2) 0 0;padding:var(--space-5) 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4) var(--space-5)}
 .specs li{display:grid;grid-template-columns:14px 1fr;gap:var(--space-2);align-items:start;font-size:var(--text-13);color:var(--ink-muted)}
 .specs li::before{content:"";width:10px;height:10px;margin-top:5px;border:1.5px solid var(--brand);border-radius:2px;transform:skewX(var(--skew))}
 .specs b{display:block;color:var(--ink);font-weight:600}
+@media (max-width:1100px){.lobby-head h1{font-size:var(--text-44)}}
 @media (max-width:960px){
   .lobby{grid-template-columns:1fr;padding-top:var(--space-5);gap:var(--space-5)}
-  .desk{order:-1}
-  .desk h1{font-size:var(--text-44)}
+  .lobby-head h1{white-space:normal}
+  .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:520px){.specs{grid-template-columns:1fr}.desk h1{font-size:40px}}
+@media (max-width:620px){.devices{grid-template-columns:1fr}.lobby-head h1{font-size:40px}.specs{grid-template-columns:1fr}.vu-wrap .label{display:none}}
 
 /* ---------- stage: the multiviewer ---------- */
-#main{min-height:0;display:grid}
 .stage-wrap{display:none;min-height:0;padding:var(--space-3) max(12px,env(safe-area-inset-right)) var(--space-3) max(12px,env(safe-area-inset-left));background:var(--monitor);position:relative}
 body[data-view="call"] .stage-wrap{display:block}
 .stage{height:100%;display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
@@ -213,13 +235,11 @@ body[data-view="call"] .stage-wrap{display:block}
 @media (max-width:760px) and (orientation:portrait){
   .stage{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stage>*,.stage[data-count]>*{grid-column:span 2}
-  .stage[data-count="2"]{grid-template-rows:repeat(2,minmax(0,1fr))}
-  .stage[data-count="3"]{grid-template-rows:repeat(2,minmax(0,1fr))}
+  .stage[data-count="2"],.stage[data-count="3"]{grid-template-rows:repeat(2,minmax(0,1fr))}
   .stage[data-count="3"]>:not(:first-child),.stage[data-count="4"]>*,.stage[data-count="5"]>:not(:first-child){grid-column:span 1}
   .stage[data-count="5"]{grid-template-rows:repeat(3,minmax(0,1fr))}
   .stage[data-count="5"]>:nth-child(4){grid-column:span 1}
 }
-/* spotlight: one program monitor + a preview strip */
 .stage.is-spotlight{grid-template-columns:minmax(0,1fr) minmax(160px,22%);grid-template-rows:repeat(4,minmax(0,1fr))}
 .stage.is-spotlight>*{grid-column:2!important;grid-row:auto}
 .stage.is-spotlight>.is-featured{grid-column:1!important;grid-row:1/-1;order:-1}
@@ -228,11 +248,12 @@ body[data-view="call"] .stage-wrap{display:block}
   .stage.is-spotlight>*{grid-column:auto!important;grid-row:2}
   .stage.is-spotlight>.is-featured{grid-column:1/-1!important;grid-row:1}
 }
-
 .tile{position:relative;margin:0;border-radius:var(--radius-tile);background:var(--monitor-2);overflow:hidden;border:1px solid var(--monitor-line);color:var(--monitor-ink);transition:border-color 160ms,box-shadow 160ms;container-type:size}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--monitor-2)}
-.tile.is-self video{transform:scaleX(-1)}
-.tile.is-sharing video{object-fit:contain;transform:none}
+html[data-mirror="off"] .tile.is-self video,.tile.is-sharing video{transform:none}
+.tile.is-self:not(.is-sharing) video{transform:scaleX(-1)}
+html[data-mirror="off"] .tile.is-self video{transform:none}
+.tile.is-sharing video{object-fit:contain}
 .tile.is-fit video{object-fit:contain}
 .tile.is-live{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
 .tile-off{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:var(--space-3);background:radial-gradient(120% 90% at 50% 40%,var(--monitor-2),var(--monitor));z-index:1}
@@ -242,7 +263,7 @@ body[data-view="call"] .stage-wrap{display:block}
 .tile.is-live .mono-mark{box-shadow:0 0 0 calc(4px + var(--level,0) * 22px) color-mix(in srgb,var(--brand) 35%,transparent)}
 .tile-off small{font:600 var(--text-11)/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--monitor-muted)}
 .tile-top{position:absolute;left:10px;right:10px;top:10px;z-index:3;display:flex;align-items:center;gap:var(--space-2)}
-.chan{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;font:700 var(--text-11)/1 var(--font-mono);letter-spacing:.1em;background:rgba(0,0,0,.62);color:#fff;border-radius:4px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.chan{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;font:700 var(--text-11)/1 var(--font-mono);letter-spacing:.1em;background:rgba(0,0,0,.62);color:#fff;border-radius:4px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
 .chan .tally{border-color:#fff;opacity:1}
 .tile.is-linked .chan .tally{background:var(--go);border-color:var(--go)}
 .tile.is-linking .chan .tally{background:var(--label);border-color:var(--label);animation:blink 1s steps(2) infinite}
@@ -278,13 +299,9 @@ body[data-view="call"] .stage-wrap{display:block}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .tile.is-failed .sweep{display:none}
 .tile.is-failed .tile-cover b{color:var(--brand-ink)}
-/* standby card */
 .standby{position:relative;border-radius:var(--radius-tile);overflow:hidden;border:1px dashed var(--monitor-line);background:var(--monitor-2)}
 .standby .bars::after{background:color-mix(in srgb,var(--monitor) 72%,transparent)}
-.standby-body{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:var(--space-3);padding:var(--space-4);text-align:center;color:#fff}
-.standby-body b{font:italic 700 clamp(22px,4vw,34px)/1 var(--font-display);text-transform:uppercase;letter-spacing:.08em;padding:6px 16px;background:rgba(0,0,0,.72);transform:skewX(var(--skew))}
-.standby-body p{font-size:var(--text-13);color:#e6e9ec;max-width:38ch;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:4px}
-.standby-body .button{background:#fff;color:#0E1317;border-color:#fff}
+.standby-body{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:var(--space-4)}
 
 /* ---------- dock: the control desk ---------- */
 .dock{display:none;align-items:center;gap:var(--space-4);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--surface);border-top:1px solid var(--line)}
@@ -304,8 +321,8 @@ body[data-view="call"] .dock{display:flex}
 .key[aria-pressed="false"][data-flip] .on{display:none}
 .key[aria-pressed="false"][data-flip] .off{display:block}
 .key[aria-pressed="false"][data-flip] kbd{color:#fff}
-.key[aria-pressed="true"]:not([data-flip])::before{background:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--signal)}
 .key[aria-pressed="true"]:not([data-flip]){color:var(--bg)}
+.key[aria-pressed="true"]:not([data-flip])::before{background:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--signal)}
 .key[aria-pressed="true"]:not([data-flip]) kbd{color:var(--bg)}
 .key:disabled{opacity:.4}
 .key-sep{width:1px;height:34px;background:var(--line);margin:0 4px}
@@ -313,13 +330,59 @@ body[data-view="call"] .dock{display:flex}
 .leave::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;background:var(--brand);transform:skewX(var(--skew));box-shadow:3px 3px 0 var(--ink)}
 .leave:hover::before{box-shadow:5px 5px 0 var(--ink)}
 .dock-end{flex:1;display:flex;justify-content:flex-end}
-@media (max-width:900px){.dock-me{display:none}.dock-end{flex:0}.dock{justify-content:center}}
-@media (max-width:560px){
-  .key{width:48px;height:48px}
-  .key span{display:none}.key kbd{display:none}
-  .key-sep{display:none}
+@media (max-width:1000px){.dock-me{display:none}.dock-end{flex:0}.dock{justify-content:center}}
+@media (max-width:640px){
+  .key{width:46px;height:46px}
+  .key span,.key kbd,.key-sep,.key.opt{display:none}
   .leave{padding:0 14px;height:44px}.leave span{display:none}
   .dock{gap:var(--space-2)}
+}
+
+/* ---------- settings: the engineering bay ---------- */
+.settings{width:min(980px,calc(100vw - 32px));height:min(680px,calc(100dvh - 32px));max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:var(--radius-dialog,16px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-2);overflow:hidden}
+.settings::backdrop{background:rgba(5,7,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.settings[open]{display:grid;grid-template-columns:220px minmax(0,1fr);animation:pop 200ms var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.set-nav{display:flex;flex-direction:column;gap:4px;padding:var(--space-5) var(--space-4);background:var(--surface-2);border-right:1px solid var(--line)}
+.set-nav h2{font-size:var(--text-28);font-style:italic;text-transform:uppercase;margin:0 0 var(--space-4) 6px}
+.set-tab{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;font-size:var(--text-14);font-weight:600;color:var(--ink-muted);text-align:left;isolation:isolate}
+.set-tab::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;transform:skewX(var(--skew));transition:background-color 160ms,box-shadow 160ms}
+.set-tab:hover{color:var(--ink)}.set-tab:hover::before{background:var(--surface)}
+.set-tab[aria-selected="true"]{color:#fff}
+.set-tab[aria-selected="true"]::before{background:var(--brand);box-shadow:3px 3px 0 var(--ink)}
+.set-nav-foot{margin-top:auto;font-size:var(--text-12);color:var(--ink-muted);padding:0 6px}
+.set-main{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}
+.set-head{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--line)}
+.set-head h3{font-size:var(--text-22);font-style:italic;text-transform:uppercase;margin-right:auto}
+.set-scroll{overflow:auto;padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-5)}
+.set-scroll>*{flex:0 0 auto}
+.set-preview{position:relative;aspect-ratio:16/9;width:100%;max-width:520px;border-radius:var(--radius-panel);background:var(--monitor);overflow:hidden;align-self:center}
+.set-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.set-preview .nosig-card{padding:var(--space-4)}
+.set-preview .nosig-card b{font-size:var(--text-22)}
+.set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4) var(--space-5)}
+.set-field{display:grid;gap:8px;min-width:0}
+.select{position:relative;display:flex;align-items:center;height:42px;border:1.5px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface-2);min-width:0}
+.select:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+.select::after{content:"";position:absolute;right:14px;top:15px;width:7px;height:7px;border-right:2px solid var(--ink-muted);border-bottom:2px solid var(--ink-muted);transform:rotate(45deg);pointer-events:none}
+.select select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 36px 0 12px;border:0;background:transparent;font-size:var(--text-14);font-weight:600;cursor:pointer;text-overflow:ellipsis;min-width:0}
+.select select:focus{outline:none}
+.select select option{background:var(--surface);color:var(--ink)}
+.switch-row{display:flex;align-items:center;gap:var(--space-3);justify-content:space-between;padding:12px 0;border-top:1px dashed var(--line)}
+.switch-row b{display:block;font-weight:600}
+.switch-row small{display:block;font-size:var(--text-12);color:var(--ink-muted)}
+.switch{position:relative;flex:0 0 auto;width:44px;height:24px;border-radius:999px;background:var(--line-strong);transition:background-color 160ms}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform 160ms var(--ease)}
+.switch[aria-checked="true"]{background:var(--go)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+@media (max-width:760px){
+  .settings{width:100vw;height:100dvh;border-radius:0;border:0}
+  .settings[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .set-nav{flex-direction:row;align-items:center;padding:var(--space-3);gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .set-nav h2,.set-nav-foot{display:none}
+  .set-tab{flex:0 0 auto;height:36px}
+  .set-grid{grid-template-columns:1fr}
+  .set-scroll{padding:var(--space-4)}
 }
 
 /* ---------- signal log drawer ---------- */
@@ -338,7 +401,7 @@ body[data-view="call"] .dock{display:flex}
 .scrim.is-open{opacity:1;pointer-events:auto}
 
 /* ---------- toasts ---------- */
-.toasts{position:fixed;z-index:50;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+.toasts{position:fixed;z-index:60;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
 .toast{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--ink);color:var(--bg);border-radius:6px;font-size:var(--text-13);font-weight:600;box-shadow:var(--shadow-2);animation:toast 240ms var(--ease) both}
 .toast i{width:8px;height:8px;border-radius:50%;background:var(--go);flex:0 0 auto}
@@ -370,8 +433,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 9.5V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.6 2.5M5 11a7 7 0 0 0 11.2 5.6M19 11a7 7 0 0 1-.6 2.8M12 18v3M9 21h6M3 3l18 18"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></symbol>
   <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M10 6h3.5a2 2 0 0 1 2 2v3.5l6-4.5v10M15.5 15.5V16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M3 3l18 18"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 13.5V8M9.5 10.5 12 8l2.5 2.5"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-spot" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><rect x="17.5" y="4" width="4" height="4.5" rx="1"/><rect x="17.5" y="9.75" width="4" height="4.5" rx="1"/><rect x="17.5" y="15.5" width="4" height="4.5" rx="1"/></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/></symbol>
   <symbol id="i-leave" viewBox="0 0 24 24"><path d="M3.5 14.5c5.2-4.7 11.8-4.7 17 0l-2.3 2.6-3.4-1.7v-2.6a13 13 0 0 0-5.6 0v2.6l-3.4 1.7z"/></symbol>
@@ -402,7 +466,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         <div class="opt"><dt>Route</dt><dd>P2P MESH</dd></div>
       </dl>
       <div class="mast-tools">
-        <span class="onair" id="onair" aria-live="polite"><i></i><span id="onair-text">Off air</span></span>
+        <span class="onair" aria-live="polite"><i></i><span id="onair-text">Off air</span></span>
         <button class="icon-btn" id="theme" type="button" aria-label="Switch colour theme" title="Switch colour theme">
           <svg class="i theme-light"><use href="#i-moon"/></svg>
           <svg class="i theme-dark"><use href="#i-sun"/></svg>
@@ -412,76 +476,87 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   </header>
 
   <nav class="rail" aria-label="Seats">
-    <span class="rail-label">Seats</span>
+    <span class="label">Seats</span>
     <ol class="seats" id="seats"></ol>
   </nav>
 
   <main id="main">
     <!-- lobby / green room -->
     <section class="lobby" aria-labelledby="lobby-title">
+      <div class="lobby-head">
+        <div>
+          <span class="eyebrow">Green room · no login</span>
+          <h1 id="lobby-title">Five seats. One room. <em>Go live.</em></h1>
+        </div>
+        <p class="lede">Pick a call sign, check your camera and mic, then take a seat. Video and audio travel straight between browsers; the BSL server only makes the introductions.</p>
+      </div>
+
       <div class="monitor">
         <div class="monitor-screen">
-          <video id="preview" autoplay muted playsinline></video>
-          <div class="bars" id="preview-bars">
-            <i></i><i></i><i></i>
-            <div class="bars-label">
+          <video id="preview" class="mirrorable" autoplay muted playsinline></video>
+          <div class="bars" id="preview-bars"><i></i><i></i><i></i></div>
+          <div class="nosig" id="preview-empty">
+            <div class="nosig-card">
               <b id="preview-title">No signal</b>
-              <small id="preview-note">Camera is off. Check your camera and mic before you join.</small>
-              <button class="preview-btn" id="preview-start" type="button"><svg class="i"><use href="#i-cam"/></svg>Check camera &amp; mic</button>
+              <p id="preview-note">Your camera is off. Check your camera and mic before you join.</p>
+              <button class="white-btn" id="preview-start" type="button"><svg class="i"><use href="#i-cam"/></svg>Check camera &amp; mic</button>
             </div>
           </div>
           <span class="safe" aria-hidden="true"><i></i></span>
         </div>
-        <div class="monitor-strip">
-          <button class="toggle" id="pre-mic" type="button" aria-pressed="true" aria-label="Microphone">
-            <svg class="i on"><use href="#i-mic"/></svg><svg class="i off"><use href="#i-mic-off"/></svg><span>Mic</span>
-          </button>
-          <button class="toggle" id="pre-cam" type="button" aria-pressed="true" aria-label="Camera">
-            <svg class="i on"><use href="#i-cam"/></svg><svg class="i off"><use href="#i-cam-off"/></svg><span>Camera</span>
-          </button>
-          <span class="grow"></span>
-          <span class="vu-label">Mic level</span>
-          <span class="vu" id="pre-vu" aria-hidden="true"></span>
+        <div class="monitor-desk">
+          <div class="desk-row">
+            <button class="toggle" id="pre-mic" type="button" aria-pressed="true" data-flip aria-label="Microphone">
+              <svg class="i on"><use href="#i-mic"/></svg><svg class="i off"><use href="#i-mic-off"/></svg><span>Mic</span>
+            </button>
+            <button class="toggle" id="pre-cam" type="button" aria-pressed="true" data-flip aria-label="Camera">
+              <svg class="i on"><use href="#i-cam"/></svg><svg class="i off"><use href="#i-cam-off"/></svg><span>Camera</span>
+            </button>
+            <span class="grow"></span>
+            <span class="vu-wrap"><span class="label">Mic level</span><span class="vu" id="pre-vu" aria-hidden="true"></span></span>
+            <button class="toggle" type="button" data-open-settings="video" aria-label="Settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+          </div>
+          <div class="devices">
+            <label class="dev" title="Camera"><svg class="i"><use href="#i-cam"/></svg><span class="sr">Camera</span><select data-dev="videoinput"></select></label>
+            <label class="dev" title="Microphone"><svg class="i"><use href="#i-mic"/></svg><span class="sr">Microphone</span><select data-dev="audioinput"></select></label>
+            <label class="dev" title="Speaker" data-sink><svg class="i"><use href="#i-speaker"/></svg><span class="sr">Speaker</span><select data-dev="audiooutput"></select></label>
+          </div>
         </div>
       </div>
 
-      <div class="desk">
-        <div>
-          <span class="eyebrow">Green room · no login</span>
-          <h1 id="lobby-title">Five seats.<br>One room. <em>Go live.</em></h1>
-          <p class="lede">Pick a call sign and take a seat. Video and audio travel straight between browsers; the BSL server only makes the introductions.</p>
+      <form class="join-card" id="join-form" autocomplete="off">
+        <div class="stamp" id="full-stamp" hidden>House full<small>5 of 5 seats</small></div>
+        <div class="field">
+          <label class="label" for="name">Call sign</label>
+          <input id="name" name="name" maxlength="24" placeholder="e.g. Annie" spellcheck="false" required>
+          <small>Shown on your lower third. Saved on this device only.</small>
         </div>
-
-        <form class="join-card" id="join-form" autocomplete="off">
-          <div class="stamp" id="full-stamp" hidden>House full<small>5 of 5 seats</small></div>
-          <div class="field">
-            <label for="name">Call sign</label>
-            <div class="field-row"><input id="name" name="name" maxlength="24" placeholder="e.g. Annie" spellcheck="false" required></div>
-            <small>Shown on your lower third. Saved on this device only.</small>
-          </div>
-          <div class="alert" id="lobby-alert" role="alert" hidden><svg class="i"><use href="#i-close"/></svg><span id="lobby-alert-text"></span></div>
-          <button class="go" id="join" type="submit"><svg class="i"><use href="#i-cam"/></svg><span>Join the call</span></button>
-          <div class="room" aria-live="polite">
-            <div class="room-count"><span id="room-count">0</span><small>/5</small></div>
-            <div class="room-seats" id="room-seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-            <p class="room-note" id="room-note">Checking the room…</p>
-          </div>
-          <div class="invite">
-            <div class="field"><label>Invite link</label></div>
-            <div class="invite-row">
-              <span class="invite-url mono" id="invite-url"></span>
-              <button class="button" type="button" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button>
-            </div>
-          </div>
-        </form>
-
-        <ul class="specs">
-          <li><span><b>Up to five people</b>No account, no sign-in. Open the link, pick a name.</span></li>
-          <li><span><b>Full mesh</b>Every pair streams directly: five people means ten links.</span></li>
-          <li><span><b>BSL signaling</b>WebSocket offers, answers and ICE relayed by <code>app.bzg</code>.</span></li>
-          <li><span><b>Encrypted end to end</b>HTTPS + WSS to the server, DTLS-SRTP between peers.</span></li>
+        <div class="alert" id="lobby-alert" role="alert" hidden><svg class="i"><use href="#i-close"/></svg><span id="lobby-alert-text"></span></div>
+        <button class="go" id="join" type="submit"><svg class="i"><use href="#i-cam"/></svg><span>Join the call</span></button>
+        <ul class="preflight" aria-label="Pre-flight check">
+          <li id="pf-cam"><span class="ck"></span><span class="k">Camera</span><span class="v">–</span></li>
+          <li id="pf-mic"><span class="ck"></span><span class="k">Mic</span><span class="v">–</span></li>
         </ul>
-      </div>
+        <div class="room" aria-live="polite">
+          <div class="room-count"><span id="room-count">0</span><small>/5</small></div>
+          <div class="room-seats" id="room-seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="room-note" id="room-note">Checking the room…</p>
+        </div>
+        <div class="invite">
+          <span class="label">Invite link</span>
+          <div class="invite-row">
+            <span class="invite-url mono" id="invite-url"></span>
+            <button class="button" type="button" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy</button>
+          </div>
+        </div>
+      </form>
+
+      <ul class="specs">
+        <li><span><b>Up to five people</b>No account, no sign-in. Open the link, pick a name.</span></li>
+        <li><span><b>Full mesh</b>Every pair streams directly: five people means ten links.</span></li>
+        <li><span><b>BSL signaling</b>Offers, answers and ICE relayed by <code>app.bzg</code>.</span></li>
+        <li><span><b>Encrypted</b>HTTPS + WSS to the server, DTLS-SRTP between peers.</span></li>
+      </ul>
     </section>
 
     <!-- call / multiviewer -->
@@ -506,11 +581,14 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         <svg class="i"><use href="#i-screen"/></svg><span>Share</span><kbd>S</kbd>
       </button>
       <span class="key-sep" aria-hidden="true"></span>
-      <button class="key" id="k-layout" type="button" aria-pressed="false" title="Spotlight layout (L)">
+      <button class="key opt" id="k-layout" type="button" aria-pressed="false" title="Spotlight layout (L)">
         <svg class="i"><use href="#i-spot"/></svg><span>Spotlight</span><kbd>L</kbd>
       </button>
-      <button class="key" id="k-log" type="button" aria-pressed="false" title="Signal log (G)">
+      <button class="key opt" id="k-log" type="button" aria-pressed="false" title="Signal log (G)">
         <svg class="i"><use href="#i-log"/></svg><span>Log</span><kbd>G</kbd>
+      </button>
+      <button class="key" id="k-set" type="button" title="Settings (,)" data-open-settings="video">
+        <svg class="i"><use href="#i-gear"/></svg><span>Settings</span><kbd>,</kbd>
       </button>
     </div>
     <div class="dock-end">
@@ -518,6 +596,40 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     </div>
   </footer>
 </div>
+
+<!-- settings: the engineering bay -->
+<dialog class="settings" id="settings" aria-labelledby="settings-title">
+  <nav class="set-nav" role="tablist" aria-label="Settings sections">
+    <h2 id="settings-title">Settings</h2>
+    <button class="set-tab" role="tab" type="button" data-tab="video" aria-selected="true"><svg class="i"><use href="#i-cam"/></svg>Video</button>
+    <p class="set-nav-foot">Saved on this device. Changes apply live, even mid-call.</p>
+  </nav>
+  <div class="set-main">
+    <div class="set-head">
+      <h3 id="set-heading">Video</h3>
+      <button class="icon-btn" type="button" id="set-close" aria-label="Close settings"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="set-scroll">
+      <div class="set-preview" id="set-preview">
+        <video id="set-video" class="mirrorable" autoplay muted playsinline></video>
+        <div class="bars"><i></i><i></i><i></i></div>
+        <div class="nosig" id="set-empty"><div class="nosig-card"><b>Camera off</b><p>Turn your camera on to preview your video.</p><button class="white-btn" type="button" id="set-cam-on"><svg class="i"><use href="#i-cam"/></svg>Turn camera on</button></div></div>
+        <span class="safe" aria-hidden="true"><i></i></span>
+      </div>
+
+      <section data-panel="video" class="set-grid">
+        <div class="set-field"><span class="label">Camera</span><div class="select"><select data-dev="videoinput" aria-label="Camera"></select></div></div>
+        <div class="set-field"><span class="label">Send quality</span><div class="select"><select id="sel-quality" aria-label="Send quality">
+          <option value="360">Data saver · 360p</option><option value="720">Standard · 720p</option><option value="1080">Full HD · 1080p</option>
+        </select></div></div>
+        <div class="set-field" style="grid-column:1/-1">
+          <div class="switch-row"><div><b>Mirror my video</b><small>Only flips your own preview. Everyone else sees you the right way round.</small></div><button class="switch" type="button" role="switch" id="sw-mirror" aria-checked="true" aria-label="Mirror my video"></button></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</dialog>
 
 <div class="scrim" id="scrim"></div>
 <aside class="log" id="log" aria-label="Signal log" aria-hidden="true">
@@ -556,9 +668,11 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     <div class="bars"><i></i><i></i><i></i></div>
     <span class="safe" aria-hidden="true"><i></i></span>
     <div class="standby-body">
-      <b>Standby</b>
-      <p>You're the only one here. Send the invite link; up to four more people can join.</p>
-      <button class="button" type="button" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy invite link</button>
+      <div class="nosig-card">
+        <b>Standby</b>
+        <p>You're the only one here. Send the invite link; up to four more people can join.</p>
+        <button class="white-btn" type="button" data-copy><svg class="i"><use href="#i-copy"/></svg>Copy invite link</button>
+      </div>
     </div>
   </div>
 </template>
@@ -569,54 +683,49 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
 
   const MAX_SEATS = 5;
   const ICE_SERVERS = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
-  const NAME_KEY = "studio5.name";
-  const THEME_KEY = "studio5.theme";
   const BROADCAST = -1;
   const RESYNC = -2;
 
   const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const store = {
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } }
+    set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage blocked or full */ } },
+    json(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } }
   };
+
+  /* ---------- preferences (this device only) ---------- */
+  const prefs = Object.assign({ camId: "", micId: "", spkId: "", quality: "720", mirror: true }, store.json("studio5.prefs", {}));
+  const savePrefs = () => store.set("studio5.prefs", JSON.stringify(prefs));
 
   const el = {
     body: document.body,
-    preview: $("#preview"), previewBars: $("#preview-bars"), previewTitle: $("#preview-title"), previewNote: $("#preview-note"), previewStart: $("#preview-start"),
+    preview: $("#preview"), previewBars: $("#preview-bars"), previewEmpty: $("#preview-empty"), previewTitle: $("#preview-title"), previewNote: $("#preview-note"), previewStart: $("#preview-start"),
     preMic: $("#pre-mic"), preCam: $("#pre-cam"), preVu: $("#pre-vu"),
     form: $("#join-form"), name: $("#name"), join: $("#join"), alert: $("#lobby-alert"), alertText: $("#lobby-alert-text"), fullStamp: $("#full-stamp"),
     roomCount: $("#room-count"), roomSeats: $("#room-seats"), roomNote: $("#room-note"), inviteUrl: $("#invite-url"),
+    pfCam: $("#pf-cam"), pfMic: $("#pf-mic"),
     seats: $("#seats"), stage: $("#stage"),
     roTime: $("#ro-time"), roSeats: $("#ro-seats"), roLinks: $("#ro-links"), roSignal: $("#ro-signal"), roSignalDot: $("#ro-signal-dot"), onairText: $("#onair-text"),
     kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kLayout: $("#k-layout"), kLog: $("#k-log"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
     log: $("#log"), logList: $("#log-list"), scrim: $("#scrim"),
-    toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme")
+    toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme"),
+    settings: $("#settings"), setHeading: $("#set-heading"), setPreview: $("#set-preview"), setVideo: $("#set-video"), setEmpty: $("#set-empty"),
+    quality: $("#sel-quality"), mirror: $("#sw-mirror")
   };
 
   const state = {
-    view: "lobby",
-    session: 0,
-    socket: null,
-    queue: Promise.resolve(),
-    myId: null,
-    mySeat: null,
-    name: "",
-    mic: true,
-    cam: true,
-    local: null,          // MediaStream: mic + camera
+    view: "lobby", session: 0, socket: null, queue: Promise.resolve(),
+    myId: null, mySeat: null, name: "",
+    mic: true, cam: true,
+    local: null,          // MediaStream: raw mic + raw camera
     screen: null,         // MediaStreamTrack while sharing
-    self: null,           // local tile record
-    peers: new Map(),     // id -> peer record
-    layout: "grid",
-    pinned: null,         // "self" | peer id
-    featured: null,
-    joinedAt: 0,
-    signal: "idle",
+    self: null, peers: new Map(),
+    layout: "grid", pinned: null, featured: null, joinedAt: 0, signal: "idle",
     occupancy: [0, 0, 0, 0, 0],
-    audio: null,          // AudioContext
-    meters: new Map(),    // key -> { analyser, data, level, speaking, holdUntil }
-    lastFeature: 0
+    audio: null, meters: new Map(), lastFeature: 0,
+    devices: [], views: new Map()
   };
 
   /* ================= utilities ================= */
@@ -643,6 +752,18 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.toasts.append(node);
     while (el.toasts.children.length > 3) el.toasts.firstElementChild.remove();
     setTimeout(() => { node.classList.add("is-leaving"); setTimeout(() => node.remove(), 220); }, 3200);
+  }
+  function fillVu(node, bars) { for (let i = 0; i < bars; i++) node.append(document.createElement("i")); }
+  // one cached MediaStream per track, so <video> elements don't flicker on re-render
+  function viewOf(track) {
+    if (!track) return null;
+    let stream = state.views.get(track.id);
+    if (!stream) { stream = new MediaStream([track]); state.views.set(track.id, stream); }
+    return stream;
+  }
+  function setSrc(video, stream) {
+    if (video.srcObject !== stream) video.srcObject = stream;
+    if (stream && video.paused) video.play().catch(() => {});
   }
 
   /* ================= signal log ================= */
@@ -682,19 +803,24 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.kLog.setAttribute("aria-pressed", String(open));
   }
 
-  /* ================= theme ================= */
+  /* ================= theme + mirror ================= */
 
   function applyTheme(theme) {
     if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     else delete document.documentElement.dataset.theme;
   }
-  applyTheme(store.get(THEME_KEY));
+  applyTheme(store.get("studio5.theme"));
   el.theme.addEventListener("click", () => {
     const current = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const next = current === "dark" ? "light" : "dark";
     applyTheme(next);
-    store.set(THEME_KEY, next);
+    store.set("studio5.theme", next);
   });
+  function applyMirror() {
+    document.documentElement.dataset.mirror = prefs.mirror ? "on" : "off";
+    el.mirror.setAttribute("aria-checked", String(prefs.mirror));
+  }
+  applyMirror();
 
   /* ================= audio meters ================= */
 
@@ -745,37 +871,98 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       meter.level = target > meter.level ? target : meter.level * .86 + target * .14;
       if (meter.level > .14) { meter.speaking = true; meter.holdUntil = now + 450; }
       else if (now > meter.holdUntil) meter.speaking = false;
-
       const tile = key === "self" ? state.self && state.self.tile : (state.peers.get(key) || {}).tile;
       if (tile) {
         tile.style.setProperty("--level", meter.level.toFixed(3));
         tile.classList.toggle("is-live", meter.speaking);
         paintVu(tile.querySelector(".lower .vu"), meter.level);
       }
-      if (key === "self" && state.view === "lobby") paintVu(el.preVu, meter.level);
+      if (key === "self") {
+        if (state.view === "lobby") paintVu(el.preVu, meter.level);
+      }
     }
     if (state.view === "call") autoFeature(now);
     renderSeatsLive();
     requestAnimationFrame(meterLoop);
   }
-  for (let i = 0; i < 12; i++) el.preVu.append(document.createElement("i"));
+  fillVu(el.preVu, 12);
   requestAnimationFrame(meterLoop);
+
+  /* ================= devices ================= */
+
+  function videoConstraints(withDevice = true) {
+    const h = Number(prefs.quality) || 720;
+    const c = { width: { ideal: Math.round(h * 16 / 9) }, height: { ideal: h }, frameRate: { ideal: 30 } };
+    if (withDevice && prefs.camId) c.deviceId = { exact: prefs.camId };
+    else c.facingMode = "user";
+    return c;
+  }
+  function audioConstraints(withDevice = true) {
+    const c = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    if (withDevice && prefs.micId) c.deviceId = { exact: prefs.micId };
+    return c;
+  }
+  async function acquire(kind) {
+    const tries = kind === "video" ? [videoConstraints(true), videoConstraints(false)] : [audioConstraints(true), audioConstraints(false)];
+    for (const constraint of tries) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ [kind]: constraint });
+        const track = stream.getTracks()[0] || null;
+        if (track) refreshDevices();
+        return track;
+      } catch (error) {
+        console.warn("getUserMedia " + kind, error);
+        if (error.name === "NotAllowedError") break;
+      }
+    }
+    return null;
+  }
+
+  async function refreshDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try { state.devices = await navigator.mediaDevices.enumerateDevices(); } catch { return; }
+    const current = { videoinput: rawCam(), audioinput: micTrack() };
+    for (const select of $$("select[data-dev]")) {
+      const kind = select.dataset.dev;
+      const list = state.devices.filter(d => d.kind === kind && d.deviceId !== "communications");
+      const noun = { videoinput: "Camera", audioinput: "Microphone", audiooutput: "Speaker" }[kind];
+      const options = list.length
+        ? list.map((d, i) => new Option(d.label ? d.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, "") : noun + " " + (i + 1), d.deviceId))
+        : [new Option(kind === "audiooutput" ? "System default" : "No " + noun.toLowerCase() + " found", "")];
+      select.replaceChildren(...options);
+      // show what is actually in use, falling back to the saved choice
+      const live = current[kind] && current[kind].getSettings ? current[kind].getSettings().deviceId : "";
+      const want = live || { videoinput: prefs.camId, audioinput: prefs.micId, audiooutput: prefs.spkId }[kind] || "";
+      if ([...select.options].some(o => o.value === want)) select.value = want;
+      else if (kind === "audiooutput" && [...select.options].some(o => o.value === "default")) select.value = "default";
+    }
+    renderPreflight();
+  }
+  const sinkSupported = "setSinkId" in HTMLMediaElement.prototype;
+  if (!sinkSupported) $$("[data-sink]").forEach(n => n.hidden = true);
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
+
+  document.addEventListener("change", async event => {
+    const select = event.target.closest("select[data-dev]");
+    if (!select) return;
+    const id = select.value;
+    $$('select[data-dev="' + select.dataset.dev + '"]').forEach(s => { if (s !== select) s.value = id; });
+    if (select.dataset.dev === "videoinput") { prefs.camId = id; savePrefs(); await restartCamera(); }
+    if (select.dataset.dev === "audioinput") { prefs.micId = id; savePrefs(); await restartMic(); }
+    if (select.dataset.dev === "audiooutput") { prefs.spkId = id; savePrefs(); applySink(); toast("Speaker: " + select.selectedOptions[0].textContent, "info"); }
+  });
+  el.quality.value = prefs.quality;
+  el.quality.addEventListener("change", async () => { prefs.quality = el.quality.value; savePrefs(); await restartCamera(); });
+  el.mirror.addEventListener("click", () => { prefs.mirror = !prefs.mirror; savePrefs(); applyMirror(); });
+
+  function applySink() {
+    if (!sinkSupported) return;
+    const id = prefs.spkId || "";
+    for (const peer of state.peers.values()) peer.video.setSinkId(id).catch(() => {});
+  }
 
   /* ================= local media ================= */
 
-  async function acquire(kind) {
-    const constraints = kind === "video"
-      ? { video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: "user" } }
-      : { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      return stream.getTracks()[0] || null;
-    } catch (error) {
-      console.warn("getUserMedia " + kind, error);
-      return null;
-    }
-  }
-  // one in-flight acquisition at a time: the lobby preview and Join can both ask for media
   let acquiring = null;
   function ensureLocal() {
     if (!acquiring) acquiring = openLocal().finally(() => { acquiring = null; });
@@ -786,21 +973,21 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       throw new Error("This browser cannot open a camera here. Use a current browser over https://.");
     }
     if (!state.local) state.local = new MediaStream();
-    const tasks = [];
-    if (!state.local.getAudioTracks().length) tasks.push(acquire("audio"));
-    else tasks.push(Promise.resolve(null));
-    if (state.cam && !state.local.getVideoTracks().length) tasks.push(acquire("video"));
-    else tasks.push(Promise.resolve(null));
-    const [audio, video] = await Promise.all(tasks);
+    const [audio, video] = await Promise.all([
+      state.local.getAudioTracks().length ? null : acquire("audio"),
+      state.cam && !state.local.getVideoTracks().length ? acquire("video") : null
+    ]);
     if (audio) { audio.enabled = state.mic; state.local.addTrack(audio); attachMeter("self", audio); }
     if (video) state.local.addTrack(video);
-    if (state.cam && !state.local.getVideoTracks().length) state.cam = false;
+    if (state.cam && !rawCam()) state.cam = false;
     syncLocalControls();
     showPreview();
+    refreshDevices();
     return state.local;
   }
   function micTrack() { return state.local ? state.local.getAudioTracks()[0] || null : null; }
-  function camTrack() { return state.local ? state.local.getVideoTracks()[0] || null : null; }
+  function rawCam() { return state.local ? state.local.getVideoTracks()[0] || null : null; }
+  function camTrack() { return rawCam(); }
   function outgoing(kind) { return kind === "audio" ? micTrack() : (state.screen || camTrack()); }
   function stopLocal() {
     if (state.local) state.local.getTracks().forEach(t => t.stop());
@@ -808,19 +995,23 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     state.local = null;
     state.screen = null;
     detachMeter("self");
+    state.views.clear();
   }
 
   function showPreview() {
     const track = camTrack();
-    el.preview.srcObject = track ? state.local : null;
-    el.previewBars.hidden = Boolean(track);
+    setSrc(el.preview, viewOf(track));
+    setSrc(el.setVideo, viewOf(track));
+    el.previewBars.hidden = el.previewEmpty.hidden = Boolean(track);
+    el.setPreview.querySelector(".bars").hidden = el.setEmpty.hidden = Boolean(track);
     if (!track) {
       el.previewTitle.textContent = state.local ? "Camera off" : "No signal";
       el.previewNote.textContent = state.local
         ? (micTrack() ? "Your mic is live. Turn the camera on, or join with audio only." : "No camera or mic found. You can still join and watch.")
-        : "Camera is off. Check your camera and mic before you join.";
+        : "Your camera is off. Check your camera and mic before you join.";
       el.previewStart.hidden = Boolean(state.local);
     }
+    renderPreflight();
   }
   function syncLocalControls() {
     const hasMic = Boolean(micTrack());
@@ -831,6 +1022,43 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.kCam.setAttribute("aria-pressed", String(state.cam || Boolean(state.screen)));
     el.kShare.setAttribute("aria-pressed", String(Boolean(state.screen)));
     el.kShare.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    renderPreflight();
+  }
+  function renderPreflight() {
+    const label = kind => {
+      const track = kind === "videoinput" ? rawCam() : micTrack();
+      if (!track) return null;
+      return (track.label || "").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, "") || (kind === "videoinput" ? "Camera" : "Microphone");
+    };
+    const set = (li, cls, text) => { li.className = cls; li.querySelector(".v").textContent = text; };
+    const cam = label("videoinput"), mic = label("audioinput");
+    set(el.pfCam, cam ? "ok" : (state.local ? "warn" : ""), cam || (state.local ? (state.cam ? "Not found" : "Off") : "Not checked yet"));
+    set(el.pfMic, mic ? (state.mic ? "ok" : "warn") : (state.local ? "warn" : ""), mic ? (state.mic ? mic : "Muted · " + mic) : (state.local ? "Not found" : "Not checked yet"));
+  }
+
+  async function restartCamera() {
+    if (!state.local || !rawCam()) { refreshDevices(); return; }
+    const next = await acquire("video");
+    if (!next) { toast("That camera couldn't be opened. Is another app using it?", "bad"); refreshDevices(); return; }
+    const old = rawCam();
+    state.local.removeTrack(old); old.stop();
+    state.local.addTrack(next);
+    if (!state.screen) await replaceVideo(camTrack());
+    showPreview(); updateSelfTile(); refreshDevices();
+  }
+  async function restartMic() {
+    if (!state.local || !micTrack()) { refreshDevices(); return; }
+    const next = await acquire("audio");
+    if (!next) { toast("That microphone couldn't be opened", "bad"); refreshDevices(); return; }
+    const old = micTrack();
+    next.enabled = state.mic;
+    state.local.removeTrack(old); old.stop();
+    state.local.addTrack(next);
+    attachMeter("self", next);
+    const jobs = [];
+    for (const peer of state.peers.values()) if (peer.senders.audio) jobs.push(peer.senders.audio.replaceTrack(next).catch(() => {}));
+    await Promise.all(jobs);
+    syncLocalControls(); refreshDevices();
   }
 
   async function setMic(on) {
@@ -842,19 +1070,15 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     broadcastState();
   }
   async function setCam(on) {
-    if (on === state.cam && (on ? camTrack() : !camTrack())) return;
+    if (on === state.cam && (on ? rawCam() : !rawCam())) return;
     state.cam = on;
     if (on) {
       if (!state.local) state.local = new MediaStream();
       const track = await acquire("video");
-      if (!track) {
-        state.cam = false;
-        toast("Camera unavailable: allow access or close other apps using it", "bad");
-      } else {
-        state.local.addTrack(track);
-      }
+      if (!track) { state.cam = false; toast("Camera unavailable: allow access or close other apps using it", "bad"); }
+      else state.local.addTrack(track);
     } else {
-      const track = camTrack();
+      const track = rawCam();
       if (track) { track.stop(); state.local.removeTrack(track); }
     }
     if (!state.screen) await replaceVideo(camTrack());
@@ -872,9 +1096,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       state.screen = track;
       track.addEventListener("ended", () => { if (state.screen === track) stopShare(); });
       await replaceVideo(track);
-      syncLocalControls();
-      updateSelfTile();
-      broadcastState();
+      syncLocalControls(); updateSelfTile(); broadcastState();
       toast("You're sharing your screen", "info");
     } catch (error) {
       if (error && error.name !== "NotAllowedError") toast("Screen share failed", "bad");
@@ -885,9 +1107,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     state.screen = null;
     if (track) track.stop();
     await replaceVideo(camTrack());
-    syncLocalControls();
-    updateSelfTile();
-    broadcastState();
+    syncLocalControls(); updateSelfTile(); broadcastState();
   }
   async function replaceVideo(track) {
     const jobs = [];
@@ -896,6 +1116,27 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     }
     await Promise.all(jobs);
   }
+
+  /* ================= settings dialog ================= */
+
+  function openSettings(tab = "video") {
+    selectTab(tab);
+    if (!el.settings.open) el.settings.showModal();
+    refreshDevices();
+  }
+  function selectTab(tab) {
+    $$(".set-tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
+    $$("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tab);
+    el.setHeading.textContent = { video: "Video" }[tab];
+  }
+  $$(".set-tab").forEach(t => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+  document.addEventListener("click", event => { const opener = event.target.closest("[data-open-settings]"); if (opener) openSettings(opener.dataset.openSettings); });
+  $("#set-close").addEventListener("click", () => el.settings.close());
+  el.settings.addEventListener("click", event => { if (event.target === el.settings) el.settings.close(); });
+  $("#set-cam-on").addEventListener("click", async () => {
+    audioContext();
+    if (!state.local) { state.cam = true; await ensureLocal(); } else await setCam(true);
+  });
 
   /* lobby controls */
   el.previewStart.addEventListener("click", async () => {
@@ -976,10 +1217,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (!self) return;
     self.name = state.name;
     self.seat = state.mySeat;
-    const showing = state.screen ? new MediaStream([state.screen]) : state.local;
-    if (self.video.srcObject !== showing) self.video.srcObject = showing;
+    setSrc(self.video, viewOf(state.screen || camTrack()));
     self.tile.classList.add("is-self", "is-linked");
-    paintTile(self, { role: "You", video: Boolean(state.screen || camTrack()), mic: state.mic && Boolean(micTrack()), share: Boolean(state.screen), offText: camTrack() || state.screen ? "Camera off" : (state.cam ? "No camera" : "Camera off") });
+    paintTile(self, { role: "You", video: Boolean(state.screen || camTrack()), mic: state.mic && Boolean(micTrack()), share: Boolean(state.screen), offText: rawCam() || state.screen ? "Camera off" : (state.cam ? "No camera" : "Camera off") });
     el.meMark.textContent = initials(state.name);
     el.meName.textContent = state.name;
     el.meSeat.textContent = "Seat " + (state.mySeat || "–") + " · CAM " + (state.mySeat || "–");
@@ -1002,17 +1242,15 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   }
 
   function renderStage() {
-    const stage = el.stage;
     const records = [state.self, ...[...state.peers.values()].sort((a, b) => (a.seat || 9) - (b.seat || 9))].filter(Boolean);
     const nodes = records.map(r => r.tile);
     if (records.length === 1) {
       if (!state.standby) state.standby = el.standbyTpl.content.firstElementChild.cloneNode(true);
       nodes.push(state.standby);
     }
-    stage.replaceChildren(...nodes);
-    stage.dataset.count = String(nodes.length);
+    el.stage.replaceChildren(...nodes);
+    el.stage.dataset.count = String(nodes.length);
     applyLayout();
-    // re-attach streams after DOM moves (some browsers pause detached videos)
     for (const r of records) if (r.video && r.video.srcObject && r.video.paused) r.video.play().catch(() => {});
     renderSeats();
     renderReadouts();
@@ -1026,13 +1264,12 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (!featured) featured = [...state.peers.values()][0] || state.self;
     for (const r of all) {
       r.tile.classList.toggle("is-featured", spotlight && r === featured);
-      const pin = r.tile.querySelector('[data-act="pin"]');
-      pin.setAttribute("aria-pressed", String(state.pinned === r.key));
+      r.tile.querySelector('[data-act="pin"]').setAttribute("aria-pressed", String(state.pinned === r.key));
     }
     el.kLayout.setAttribute("aria-pressed", String(state.layout === "spotlight"));
   }
   function togglePin(key) {
-    if (state.pinned === key) { state.pinned = null; }
+    if (state.pinned === key) state.pinned = null;
     else { state.pinned = key; state.layout = "spotlight"; }
     applyLayout();
   }
@@ -1043,11 +1280,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       const meter = state.meters.get(peer.key);
       if (meter && meter.speaking && meter.level > bestLevel) { best = peer.key; bestLevel = meter.level; }
     }
-    if (best != null && best !== state.featured) {
-      state.featured = best;
-      state.lastFeature = now;
-      applyLayout();
-    }
+    if (best != null && best !== state.featured) { state.featured = best; state.lastFeature = now; applyLayout(); }
   }
 
   /* ================= seat rail + readouts ================= */
@@ -1063,11 +1296,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     return bySeat;
   }
   function renderSeats() {
-    const records = seatRecords();
-    const items = records.map((rec, i) => {
+    const items = seatRecords().map((rec, i) => {
       const li = document.createElement("li");
       li.className = "seat";
-      li.dataset.seat = i + 1;
       const tally = document.createElement("i"); tally.className = "tally";
       const no = document.createElement("span"); no.className = "seat-no"; no.textContent = "CAM " + (i + 1);
       const name = document.createElement("span"); name.className = "seat-name";
@@ -1084,7 +1315,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   function renderSeatsLive() {
     for (const li of el.seats.children) {
       const key = li.dataset.key;
-      if (key == null) continue;
+      if (key == null || key === "undefined") continue;
       const meter = state.meters.get(key === "self" ? "self" : Number(key));
       li.classList.toggle("is-live", Boolean(meter && meter.speaking));
     }
@@ -1095,14 +1326,11 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const linked = peers.filter(p => p.pc && p.pc.connectionState === "connected").length;
     el.roLinks.textContent = linked + "/" + peers.length;
     if (inCall) el.roSeats.textContent = String(1 + peers.length);
-    const label = { idle: "IDLE", connecting: "DIALING", open: "WSS OPEN", lost: "LOST" }[state.signal];
-    el.roSignal.textContent = label;
+    el.roSignal.textContent = { idle: "IDLE", connecting: "DIALING", open: "WSS OPEN", lost: "LOST" }[state.signal];
     el.roSignalDot.className = "dot " + ({ open: "is-go", connecting: "is-wait", lost: "is-bad" }[state.signal] || "");
     el.onairText.textContent = inCall ? "On air" : "Off air";
   }
-  setInterval(() => {
-    el.roTime.textContent = state.view === "call" ? clock(Date.now() - state.joinedAt) : "--:--:--";
-  }, 250);
+  setInterval(() => { el.roTime.textContent = state.view === "call" ? clock(Date.now() - state.joinedAt) : "--:--:--"; }, 250);
 
   /* ================= peers (WebRTC mesh) ================= */
 
@@ -1112,6 +1340,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       peer = { key: id, id, seat, name: "Seat " + (seat || "?"), mic: true, cam: true, share: false, pc: null, senders: {}, stream: new MediaStream(), pending: [], initiator: false, restarts: 0 };
       makeTile(peer);
       peer.video.srcObject = peer.stream;
+      if (sinkSupported && prefs.spkId) peer.video.setSinkId(prefs.spkId).catch(() => {});
       state.peers.set(id, peer);
       updatePeerTile(peer);
       renderStage();
@@ -1141,8 +1370,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     peer.initiator = initiator;
     peer.senders = {};
     pc.onicecandidate = event => {
-      if (peer.pc !== pc) return;
-      if (event.candidate) signal(peer.id, { kind: "ice", candidate: event.candidate });
+      if (peer.pc === pc && event.candidate) signal(peer.id, { kind: "ice", candidate: event.candidate });
     };
     pc.ontrack = event => {
       if (peer.pc !== pc) return;
@@ -1160,15 +1388,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       if (peer.pc !== pc) return;
       const s = pc.connectionState;
       log("sys", "link seat " + peer.seat + " → " + s);
-      if (s === "connected") { peer.restarts = 0; toastOnce(peer, "Linked with " + peer.name); }
-      if (s === "failed" && peer.initiator && peer.restarts < 3) {
-        peer.restarts++;
-        pc.restartIce();
-        offer(peer, true);
-      }
-      updatePeerTile(peer);
-      renderSeats();
-      renderReadouts();
+      if (s === "connected") { peer.restarts = 0; if (!peer.toasted) { peer.toasted = true; toast("Linked with " + peer.name); } }
+      if (s === "failed" && peer.initiator && peer.restarts < 3) { peer.restarts++; pc.restartIce(); offer(peer, true); }
+      updatePeerTile(peer); renderSeats(); renderReadouts();
     };
     if (initiator) {
       for (const kind of ["audio", "video"]) {
@@ -1180,11 +1402,6 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     updatePeerTile(peer);
     return pc;
   }
-  function toastOnce(peer, text) {
-    if (peer.toasted) return;
-    peer.toasted = true;
-    toast(text);
-  }
 
   async function offer(peer, restart = false) {
     const pc = peer.pc;
@@ -1193,7 +1410,6 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     await pc.setLocalDescription(description);
     if (peer.pc === pc) signal(peer.id, { kind: "offer", description: pc.localDescription });
   }
-
   async function onOffer(peer, description) {
     let pc = peer.pc;
     if (!pc || pc.signalingState === "closed") pc = connect(peer, false);
@@ -1224,18 +1440,14 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (!candidate) return;
     if (peer.pc && peer.pc.remoteDescription) {
       try { await peer.pc.addIceCandidate(candidate); } catch (error) { console.warn("addIceCandidate", error); }
-    } else {
-      peer.pending.push(candidate);
-    }
+    } else peer.pending.push(candidate);
   }
   async function flushIce(peer) {
-    const queued = peer.pending.splice(0);
-    for (const candidate of queued) {
+    for (const candidate of peer.pending.splice(0)) {
       try { await peer.pc.addIceCandidate(candidate); } catch (error) { console.warn("addIceCandidate", error); }
     }
   }
 
-  /* stats: resolution, frame rate and round trip per tile */
   setInterval(async () => {
     if (state.view !== "call") return;
     for (const peer of state.peers.values()) {
@@ -1275,9 +1487,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (session !== state.session) return;
     let message;
     try { message = JSON.parse(text); } catch { log("err", "unreadable frame: " + String(text).slice(0, 60)); return; }
-
     if (message.from !== undefined) return handleRelay(message.from, message.msg || {});
-
     switch (message.type) {
       case "welcome": {
         if (state.mySeat) break; // duplicate from a resync
@@ -1318,7 +1528,6 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         log("in", "unknown " + text.slice(0, 60));
     }
   }
-
   async function handleRelay(from, msg) {
     const peer = state.peers.get(from) || ensurePeer(from, null);
     log("in", "seat " + (peer.seat || "?") + " · " + describe(msg));
@@ -1346,7 +1555,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     showAlert("");
     const name = el.name.value.trim().replace(/\s+/g, " ").slice(0, 24);
     state.name = name;
-    if (name) store.set(NAME_KEY, name);
+    if (name) store.set("studio5.name", name);
     audioContext();
     el.join.disabled = true;
     const session = ++state.session;
@@ -1370,7 +1579,6 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       state.signal = "open";
       renderReadouts();
       log("sys", "signal open");
-      // if the seat assignment never arrives, ask the server to repeat it
       let tries = 0;
       const resync = setInterval(() => {
         if (session !== state.session || state.mySeat || socket.readyState !== WebSocket.OPEN) return clearInterval(resync);
@@ -1430,9 +1638,6 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     renderReadouts();
     renderSeats();
     if (message) showAlert(message);
-    pollRoomNow();
-  }
-  function pollRoomNow() {
     fetch("/room", { cache: "no-store" }).then(r => r.json()).then(room => { state.occupancy = room.seats; renderRoom(room.peers); }).catch(() => {});
   }
 
@@ -1457,12 +1662,13 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") setLog(false);
-    if (state.view !== "call" || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.target.closest("input, textarea, [contenteditable]")) return;
+    if (state.view !== "call" || el.settings.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.closest("input, textarea, select, [contenteditable]")) return;
     const k = event.key.toLowerCase();
     if (k === "m") el.kMic.click();
     else if (k === "v") el.kCam.click();
     else if (k === "s" && !el.kShare.hidden) el.kShare.click();
+    else if (k === ",") openSettings("video");
     else if (k === "l") el.kLayout.click();
     else if (k === "g") el.kLog.click();
   });
@@ -1470,13 +1676,14 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
 
   /* ================= boot ================= */
 
-  el.name.value = store.get(NAME_KEY) || "";
+  el.name.value = store.get("studio5.name") || "";
   el.inviteUrl.textContent = inviteLink();
   el.inviteUrl.title = inviteLink();
   syncLocalControls();
   showPreview();
   renderSeats();
   renderReadouts();
+  refreshDevices();
   pollRoom();
   if (!window.isSecureContext) showAlert("Camera and mic need HTTPS. Open " + inviteLink().replace("http:", "https:") + " instead.");
   if (navigator.permissions && navigator.permissions.query) {
