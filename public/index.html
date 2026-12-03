@@ -214,17 +214,15 @@ body[data-view="call"] .lobby{display:none}
 .button:hover{border-color:var(--ink)}
 .button-primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .button:disabled{opacity:.5}
-.specs{grid-column:1/-1;list-style:none;margin:var(--space-2) 0 0;padding:var(--space-5) 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4) var(--space-5)}
-.specs li{display:grid;grid-template-columns:14px 1fr;gap:var(--space-2);align-items:start;font-size:var(--text-13);color:var(--ink-muted)}
-.specs li::before{content:"";width:10px;height:10px;margin-top:5px;border:1.5px solid var(--brand);border-radius:2px;transform:skewX(var(--skew))}
-.specs b{display:block;color:var(--ink);font-weight:600}
+.specs{grid-column:1/-1;list-style:none;margin:var(--space-2) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6)}
+.specs li{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-13);font-weight:600;color:var(--ink-muted)}
+.specs li::before{content:"";width:8px;height:8px;border:1.5px solid var(--brand);border-radius:2px;transform:skewX(var(--skew))}
 @media (max-width:1100px){.lobby-head h1{font-size:var(--text-44)}}
 @media (max-width:960px){
   .lobby{grid-template-columns:1fr;padding-top:var(--space-5);gap:var(--space-5)}
   .lobby-head h1{white-space:normal}
-  .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:620px){.devices{grid-template-columns:1fr}.lobby-head h1{font-size:40px}.specs{grid-template-columns:1fr}.vu-wrap .label{display:none}}
+@media (max-width:620px){.devices{grid-template-columns:1fr}.lobby-head h1{font-size:40px}.vu-wrap .label{display:none}}
 
 /* ---------- stage: the multiviewer ---------- */
 .stage-wrap{display:none;min-height:0;padding:var(--space-3) max(12px,env(safe-area-inset-right)) var(--space-3) max(12px,env(safe-area-inset-left));background:var(--monitor);position:relative}
@@ -519,7 +517,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
           <span class="eyebrow">Green room · no login</span>
           <h1 id="lobby-title">Five seats. One room. <em>Go live.</em></h1>
         </div>
-        <p class="lede">Pick a call sign, check your camera, mic and background, then take a seat. Video and audio travel straight between browsers; the BSL server only makes the introductions.</p>
+        <p class="lede">Check your camera and mic, then take a seat.</p>
       </div>
 
       <div class="monitor">
@@ -588,10 +586,10 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       </form>
 
       <ul class="specs">
-        <li><span><b>Up to five people</b>No account, no sign-in. Open the link, pick a name.</span></li>
-        <li><span><b>Full mesh</b>Every pair streams directly: five people means ten links.</span></li>
-        <li><span><b>BSL signaling</b>Offers, answers and ICE relayed by <code>app.bzg</code>.</span></li>
-        <li><span><b>Encrypted</b>HTTPS + WSS to the server, DTLS-SRTP between peers.</span></li>
+        <li>Up to 5 people</li>
+        <li>Peer-to-peer mesh</li>
+        <li>BSL v1.3.4 signaling</li>
+        <li>End-to-end encrypted</li>
       </ul>
     </section>
 
