@@ -232,6 +232,7 @@ body[data-view="call"] .stage-wrap{display:block}
 .tile{position:relative;margin:0;border-radius:var(--radius-tile);background:var(--monitor-2);overflow:hidden;border:1px solid var(--monitor-line);color:var(--monitor-ink);transition:border-color 160ms,box-shadow 160ms;container-type:size}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--monitor-2)}
 .tile.is-self video{transform:scaleX(-1)}
+.tile.is-sharing video{object-fit:contain;transform:none}
 .tile.is-fit video{object-fit:contain}
 .tile.is-live{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
 .tile-off{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:var(--space-3);background:radial-gradient(120% 90% at 50% 40%,var(--monitor-2),var(--monitor));z-index:1}
@@ -246,6 +247,10 @@ body[data-view="call"] .stage-wrap{display:block}
 .tile.is-linked .chan .tally{background:var(--go);border-color:var(--go)}
 .tile.is-linking .chan .tally{background:var(--label);border-color:var(--label);animation:blink 1s steps(2) infinite}
 .tile.is-live .chan .tally{background:var(--brand);border-color:var(--brand)}
+.share-tag{display:none;height:24px;align-items:center;padding:0 8px;font:700 var(--text-10)/1 var(--font-mono);letter-spacing:.12em;background:var(--signal);color:#04121b;border-radius:4px}
+.tile.is-sharing .share-tag{display:inline-flex}
+.tile-stat{margin-left:auto;font:500 var(--text-11)/1 var(--font-mono);color:rgba(255,255,255,.86);background:rgba(0,0,0,.5);padding:6px 8px;border-radius:4px;white-space:nowrap}
+.tile-stat:empty{display:none}
 .tile-btn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:5px;background:rgba(0,0,0,.55);color:#fff;opacity:0;transition:opacity 160ms,background-color 160ms}
 .tile:hover .tile-btn,.tile-btn:focus-visible,.tile-btn[aria-pressed="true"]{opacity:1}
 .tile-btn[aria-pressed="true"]{background:var(--brand)}
@@ -317,6 +322,21 @@ body[data-view="call"] .dock{display:flex}
   .dock{gap:var(--space-2)}
 }
 
+/* ---------- signal log drawer ---------- */
+.log{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(420px,100vw);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-2);transform:translateX(105%);transition:transform 240ms var(--ease);padding-top:env(safe-area-inset-top)}
+.log.is-open{transform:none}
+.log-head{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border-bottom:1px solid var(--line)}
+.log-head h2{font-size:var(--text-22);font-style:italic;text-transform:uppercase;margin-right:auto}
+.log-list{list-style:none;margin:0;padding:var(--space-2) 0;overflow:auto;font:500 var(--text-12)/1.45 var(--font-mono)}
+.log-list li{display:grid;grid-template-columns:70px 18px minmax(0,1fr);gap:6px;padding:4px var(--space-4);border-bottom:1px dashed var(--line)}
+.log-list time{color:var(--ink-muted)}
+.log-list .dir{font-weight:700}
+.log-list .out .dir{color:var(--signal)}.log-list .in .dir{color:var(--go)}.log-list .sys .dir{color:var(--label-ink)}.log-list .err .dir,.log-list .err span{color:var(--brand-ink)}
+.log-list span{overflow-wrap:anywhere}
+.log-foot{padding:var(--space-3) var(--space-4);border-top:1px solid var(--line);font-size:var(--text-12);color:var(--ink-muted)}
+.scrim{position:fixed;inset:0;z-index:39;background:rgba(5,7,10,.4);opacity:0;pointer-events:none;transition:opacity 200ms}
+.scrim.is-open{opacity:1;pointer-events:auto}
+
 /* ---------- toasts ---------- */
 .toasts{position:fixed;z-index:50;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -350,6 +370,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 9.5V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.6 2.5M5 11a7 7 0 0 0 11.2 5.6M19 11a7 7 0 0 1-.6 2.8M12 18v3M9 21h6M3 3l18 18"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></symbol>
   <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M10 6h3.5a2 2 0 0 1 2 2v3.5l6-4.5v10M15.5 15.5V16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M3 3l18 18"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 13.5V8M9.5 10.5 12 8l2.5 2.5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
   <symbol id="i-spot" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><rect x="17.5" y="4" width="4" height="4.5" rx="1"/><rect x="17.5" y="9.75" width="4" height="4.5" rx="1"/><rect x="17.5" y="15.5" width="4" height="4.5" rx="1"/></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/></symbol>
@@ -481,9 +502,15 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="key" id="k-cam" type="button" aria-pressed="true" data-flip title="Camera (V)">
         <svg class="i on"><use href="#i-cam"/></svg><svg class="i off"><use href="#i-cam-off"/></svg><span>Camera</span><kbd>V</kbd>
       </button>
+      <button class="key" id="k-share" type="button" aria-pressed="false" title="Share screen (S)">
+        <svg class="i"><use href="#i-screen"/></svg><span>Share</span><kbd>S</kbd>
+      </button>
       <span class="key-sep" aria-hidden="true"></span>
       <button class="key" id="k-layout" type="button" aria-pressed="false" title="Spotlight layout (L)">
         <svg class="i"><use href="#i-spot"/></svg><span>Spotlight</span><kbd>L</kbd>
+      </button>
+      <button class="key" id="k-log" type="button" aria-pressed="false" title="Signal log (G)">
+        <svg class="i"><use href="#i-log"/></svg><span>Log</span><kbd>G</kbd>
       </button>
     </div>
     <div class="dock-end">
@@ -492,6 +519,16 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   </footer>
 </div>
 
+<div class="scrim" id="scrim"></div>
+<aside class="log" id="log" aria-label="Signal log" aria-hidden="true">
+  <div class="log-head">
+    <h2>Signal log</h2>
+    <button class="button" type="button" id="log-clear">Clear</button>
+    <button class="icon-btn" type="button" id="log-close" aria-label="Close signal log"><svg class="i"><use href="#i-close"/></svg></button>
+  </div>
+  <ol class="log-list" id="log-list"></ol>
+  <p class="log-foot"><b style="color:var(--signal)">↑</b> sent · <b style="color:var(--go)">↓</b> received over <code>wss://…/signal</code>. Media never touches the server.</p>
+</aside>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <template id="tile-tpl">
@@ -502,6 +539,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     <div class="tile-cover"><b>Patching</b><small></small><span class="sweep"></span></div>
     <div class="tile-top">
       <span class="chan"><i class="tally"></i><span class="chan-no"></span></span>
+      <span class="share-tag">Screen</span>
+      <span class="tile-stat"></span>
       <button class="tile-btn" type="button" data-act="fit" aria-pressed="false" aria-label="Fit video"><svg class="i"><use href="#i-fit"/></svg></button>
       <button class="tile-btn" type="button" data-act="pin" aria-pressed="false" aria-label="Spotlight this person"><svg class="i"><use href="#i-pin"/></svg></button>
     </div>
@@ -548,8 +587,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     roomCount: $("#room-count"), roomSeats: $("#room-seats"), roomNote: $("#room-note"), inviteUrl: $("#invite-url"),
     seats: $("#seats"), stage: $("#stage"),
     roTime: $("#ro-time"), roSeats: $("#ro-seats"), roLinks: $("#ro-links"), roSignal: $("#ro-signal"), roSignalDot: $("#ro-signal-dot"), onairText: $("#onair-text"),
-    kMic: $("#k-mic"), kCam: $("#k-cam"), kLayout: $("#k-layout"), leave: $("#leave"),
+    kMic: $("#k-mic"), kCam: $("#k-cam"), kShare: $("#k-share"), kLayout: $("#k-layout"), kLog: $("#k-log"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
+    log: $("#log"), logList: $("#log-list"), scrim: $("#scrim"),
     toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme")
   };
 
@@ -564,6 +604,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     mic: true,
     cam: true,
     local: null,          // MediaStream: mic + camera
+    screen: null,         // MediaStreamTrack while sharing
     self: null,           // local tile record
     peers: new Map(),     // id -> peer record
     layout: "grid",
@@ -601,6 +642,43 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.toasts.append(node);
     while (el.toasts.children.length > 3) el.toasts.firstElementChild.remove();
     setTimeout(() => { node.classList.add("is-leaving"); setTimeout(() => node.remove(), 220); }, 3200);
+  }
+
+  /* ================= signal log ================= */
+
+  function log(dir, text) {
+    const li = document.createElement("li");
+    li.className = dir;
+    const time = document.createElement("time");
+    time.textContent = new Date().toLocaleTimeString([], { hour12: false });
+    const arrow = document.createElement("b");
+    arrow.className = "dir";
+    arrow.textContent = { out: "↑", in: "↓", sys: "•", err: "!" }[dir] || "•";
+    const span = document.createElement("span");
+    span.textContent = text;
+    li.append(time, arrow, span);
+    el.logList.append(li);
+    while (el.logList.children.length > 250) el.logList.firstElementChild.remove();
+    el.logList.scrollTop = el.logList.scrollHeight;
+  }
+  function describe(payload) {
+    if (payload.kind === "ice") {
+      const parts = payload.candidate && payload.candidate.candidate ? payload.candidate.candidate.split(" ") : [];
+      if (parts.length < 8) return "ice end-of-candidates";
+      // mask the address so screen recordings don't leak anyone's public IP
+      const masked = parts[4].includes(".") ? parts[4].split(".").slice(0, 2).join(".") + ".x.x" : parts[4].endsWith(".local") ? "mdns.local" : "ipv6";
+      return "ice " + parts[7] + " " + masked + " (" + parts[2].toLowerCase() + ")";
+    }
+    if (payload.kind === "offer" || payload.kind === "answer") return payload.kind + " (" + (payload.description.sdp || "").length + " B SDP)";
+    if (payload.kind === "hello") return "hello \"" + payload.name + "\"";
+    if (payload.kind === "state") return "state mic=" + (payload.mic ? "on" : "off") + " cam=" + (payload.cam ? "on" : "off") + (payload.share ? " share" : "");
+    return payload.kind || "message";
+  }
+  function setLog(open) {
+    el.log.classList.toggle("is-open", open);
+    el.scrim.classList.toggle("is-open", open);
+    el.log.setAttribute("aria-hidden", String(!open));
+    el.kLog.setAttribute("aria-pressed", String(open));
   }
 
   /* ================= theme ================= */
@@ -722,10 +800,12 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   }
   function micTrack() { return state.local ? state.local.getAudioTracks()[0] || null : null; }
   function camTrack() { return state.local ? state.local.getVideoTracks()[0] || null : null; }
-  function outgoing(kind) { return kind === "audio" ? micTrack() : camTrack(); }
+  function outgoing(kind) { return kind === "audio" ? micTrack() : (state.screen || camTrack()); }
   function stopLocal() {
     if (state.local) state.local.getTracks().forEach(t => t.stop());
+    if (state.screen) state.screen.stop();
     state.local = null;
+    state.screen = null;
     detachMeter("self");
   }
 
@@ -747,7 +827,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.preCam.setAttribute("aria-pressed", String(state.cam));
     el.kMic.setAttribute("aria-pressed", String(state.mic && hasMic));
     el.kMic.disabled = !hasMic;
-    el.kCam.setAttribute("aria-pressed", String(state.cam));
+    el.kCam.setAttribute("aria-pressed", String(state.cam || Boolean(state.screen)));
+    el.kShare.setAttribute("aria-pressed", String(Boolean(state.screen)));
+    el.kShare.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
   }
 
   async function setMic(on) {
@@ -774,9 +856,35 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       const track = camTrack();
       if (track) { track.stop(); state.local.removeTrack(track); }
     }
-    await replaceVideo(camTrack());
+    if (!state.screen) await replaceVideo(camTrack());
     syncLocalControls();
     showPreview();
+    updateSelfTile();
+    broadcastState();
+  }
+  async function toggleShare() {
+    if (state.screen) return stopShare();
+    try {
+      const display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } }, audio: false });
+      const track = display.getVideoTracks()[0];
+      if (!track) return;
+      state.screen = track;
+      track.addEventListener("ended", () => { if (state.screen === track) stopShare(); });
+      await replaceVideo(track);
+      syncLocalControls();
+      updateSelfTile();
+      broadcastState();
+      toast("You're sharing your screen", "info");
+    } catch (error) {
+      if (error && error.name !== "NotAllowedError") toast("Screen share failed", "bad");
+    }
+  }
+  async function stopShare() {
+    const track = state.screen;
+    state.screen = null;
+    if (track) track.stop();
+    await replaceVideo(camTrack());
+    syncLocalControls();
     updateSelfTile();
     broadcastState();
   }
@@ -858,6 +966,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     tile.querySelector(".mono-mark span").textContent = initials(record.name || "Guest");
     tile.classList.toggle("is-camoff", !opts.video);
     tile.classList.toggle("is-micoff", !opts.mic);
+    tile.classList.toggle("is-sharing", Boolean(opts.share));
     tile.querySelector(".tile-off small").textContent = opts.offText || "Camera off";
     tile.setAttribute("aria-label", (record.name || "Guest") + ", seat " + (record.seat || "?") + (opts.mic ? "" : ", muted"));
   }
@@ -866,10 +975,10 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (!self) return;
     self.name = state.name;
     self.seat = state.mySeat;
-    const showing = state.local;
+    const showing = state.screen ? new MediaStream([state.screen]) : state.local;
     if (self.video.srcObject !== showing) self.video.srcObject = showing;
     self.tile.classList.add("is-self", "is-linked");
-    paintTile(self, { role: "You", video: Boolean(camTrack()), mic: state.mic && Boolean(micTrack()), offText: camTrack() ? "Camera off" : (state.cam ? "No camera" : "Camera off") });
+    paintTile(self, { role: "You", video: Boolean(state.screen || camTrack()), mic: state.mic && Boolean(micTrack()), share: Boolean(state.screen), offText: camTrack() || state.screen ? "Camera off" : (state.cam ? "No camera" : "Camera off") });
     el.meMark.textContent = initials(state.name);
     el.meName.textContent = state.name;
     el.meSeat.textContent = "Seat " + (state.mySeat || "–") + " · CAM " + (state.mySeat || "–");
@@ -879,7 +988,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const linked = conn === "connected";
     const failed = conn === "failed";
     const hasVideo = peer.stream.getVideoTracks().some(t => t.readyState === "live" && !t.muted);
-    paintTile(peer, { role: "Seat " + (peer.seat || "?"), video: linked && hasVideo && peer.cam, mic: peer.mic });
+    paintTile(peer, { role: "Seat " + (peer.seat || "?"), video: linked && hasVideo && (peer.cam || peer.share), mic: peer.mic, share: peer.share });
     peer.tile.classList.toggle("is-linked", linked);
     peer.tile.classList.toggle("is-linking", !linked && !failed);
     peer.tile.classList.toggle("is-failed", failed);
@@ -888,6 +997,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     cover.querySelector("small").textContent = failed
       ? "No direct route between you two. Retrying…"
       : ({ new: "waiting for offer", connecting: "ICE: finding a route", checking: "ICE: checking pairs", disconnected: "link interrupted, recovering" }[conn] || conn);
+    if (!linked) peer.tile.querySelector(".tile-stat").textContent = "";
   }
 
   function renderStage() {
@@ -998,7 +1108,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   function ensurePeer(id, seat) {
     let peer = state.peers.get(id);
     if (!peer) {
-      peer = { key: id, id, seat, name: "Seat " + (seat || "?"), mic: true, cam: true, pc: null, senders: {}, stream: new MediaStream(), pending: [], initiator: false, restarts: 0 };
+      peer = { key: id, id, seat, name: "Seat " + (seat || "?"), mic: true, cam: true, share: false, pc: null, senders: {}, stream: new MediaStream(), pending: [], initiator: false, restarts: 0 };
       makeTile(peer);
       peer.video.srcObject = peer.stream;
       state.peers.set(id, peer);
@@ -1048,6 +1158,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     pc.onconnectionstatechange = () => {
       if (peer.pc !== pc) return;
       const s = pc.connectionState;
+      log("sys", "link seat " + peer.seat + " → " + s);
       if (s === "connected") { peer.restarts = 0; toastOnce(peer, "Linked with " + peer.name); }
       if (s === "failed" && peer.initiator && peer.restarts < 3) {
         peer.restarts++;
@@ -1123,23 +1234,46 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     }
   }
 
+  /* stats: resolution, frame rate and round trip per tile */
+  setInterval(async () => {
+    if (state.view !== "call") return;
+    for (const peer of state.peers.values()) {
+      const pc = peer.pc;
+      if (!pc || pc.connectionState !== "connected") continue;
+      try {
+        const report = await pc.getStats();
+        let rtt = null, height = null, fps = null;
+        report.forEach(s => {
+          if (s.type === "candidate-pair" && s.state === "succeeded" && s.nominated && s.currentRoundTripTime != null) rtt = s.currentRoundTripTime;
+          if (s.type === "inbound-rtp" && s.kind === "video") { height = s.frameHeight || height; fps = s.framesPerSecond || fps; }
+        });
+        const parts = [];
+        if (height && (peer.cam || peer.share)) parts.push(height + "p");
+        if (fps && (peer.cam || peer.share)) parts.push(Math.round(fps) + "fps");
+        if (rtt != null) parts.push(Math.round(rtt * 1000) + " ms");
+        if (peer.tile) peer.tile.querySelector(".tile-stat").textContent = parts.join(" · ");
+      } catch { /* stats are best-effort */ }
+    }
+  }, 2000);
+
   /* ================= signaling (WebSocket to app.bzg) ================= */
 
   function signal(to, payload) {
     const socket = state.socket;
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify(Object.assign({ to }, payload)));
+    log("out", (to === BROADCAST ? "all" : "seat " + ((state.peers.get(to) || {}).seat || "?")) + " · " + describe(payload));
   }
-  function hello() { return { kind: "hello", name: state.name, mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()) }; }
+  function hello() { return { kind: "hello", name: state.name, mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()), share: Boolean(state.screen) }; }
   function broadcastState() {
     if (state.view !== "call") return;
-    signal(BROADCAST, { kind: "state", mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()) });
+    signal(BROADCAST, { kind: "state", mic: state.mic && Boolean(micTrack()), cam: Boolean(camTrack()), share: Boolean(state.screen) });
   }
 
   async function handle(text, session) {
     if (session !== state.session) return;
     let message;
-    try { message = JSON.parse(text); } catch { return; }
+    try { message = JSON.parse(text); } catch { log("err", "unreadable frame: " + String(text).slice(0, 60)); return; }
 
     if (message.from !== undefined) return handleRelay(message.from, message.msg || {});
 
@@ -1148,6 +1282,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         state.myId = message.id;
         state.mySeat = message.seat;
         if (!state.name) state.name = "Guest " + message.seat;
+        log("in", "welcome · you are seat " + message.seat + ", " + message.peers.length + " already here");
         enterCall();
         for (const p of message.peers) {
           const peer = ensurePeer(p.id, p.seat);
@@ -1158,27 +1293,33 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
         break;
       }
       case "peer-joined": {
+        log("in", "peer-joined · seat " + message.seat);
         const peer = ensurePeer(message.id, message.seat);
         signal(peer.id, hello());
         toast("Seat " + message.seat + " is joining…", "info");
         break;
       }
       case "peer-left": {
+        log("in", "peer-left · seat " + message.seat);
         const peer = removePeer(message.id);
         toast((peer ? peer.name : "Seat " + message.seat) + " left the call", "bad");
         break;
       }
       case "full":
+        log("in", "full · " + message.max + " seats taken");
         endCall("Every seat is taken (" + message.max + " of " + message.max + "). Try again when someone leaves.");
         break;
       case "invalid-path":
         endCall("The server rejected the signaling path.");
         break;
+      default:
+        log("in", "unknown " + text.slice(0, 60));
     }
   }
 
   async function handleRelay(from, msg) {
     const peer = state.peers.get(from) || ensurePeer(from, null);
+    log("in", "seat " + (peer.seat || "?") + " · " + describe(msg));
     switch (msg.kind) {
       case "offer": return onOffer(peer, msg.description);
       case "answer": return onAnswer(peer, msg.description);
@@ -1190,6 +1331,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       case "state":
         peer.mic = msg.mic !== false;
         peer.cam = msg.cam !== false;
+        peer.share = Boolean(msg.share);
         updatePeerTile(peer);
         renderSeats();
         return;
@@ -1218,16 +1360,22 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
 
     state.signal = "connecting";
     renderReadouts();
+    log("sys", "dialing " + location.host + "/signal");
     const socket = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/signal");
     state.socket = socket;
     socket.onopen = () => {
       if (session !== state.session) return;
       state.signal = "open";
       renderReadouts();
+      log("sys", "signal open");
     };
     socket.onmessage = event => {
-      state.queue = state.queue.then(() => handle(event.data, session)).catch(error => console.error("signaling", error));
+      state.queue = state.queue.then(() => handle(event.data, session)).catch(error => {
+        console.error("signaling", error);
+        log("err", error.message || String(error));
+      });
     };
+    socket.onerror = () => { if (session === state.session) log("err", "socket error"); };
     socket.onclose = () => {
       if (session !== state.session) return;
       state.signal = "lost";
@@ -1264,6 +1412,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     state.signal = message && /lost|reach|rejected/i.test(message) ? "lost" : "idle";
     el.body.dataset.view = "lobby";
     el.stage.replaceChildren();
+    setLog(false);
     syncLocalControls();
     showPreview();
     paintVu(el.preVu, 0);
@@ -1280,24 +1429,32 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   el.form.addEventListener("submit", event => { event.preventDefault(); join(); });
   el.leave.addEventListener("click", () => { endCall(""); toast("You left the call", "info"); });
   el.kMic.addEventListener("click", () => setMic(!state.mic));
-  el.kCam.addEventListener("click", () => setCam(!state.cam));
+  el.kCam.addEventListener("click", () => { if (state.screen) stopShare(); else setCam(!state.cam); });
+  el.kShare.addEventListener("click", toggleShare);
   el.kLayout.addEventListener("click", () => {
     state.layout = state.layout === "spotlight" ? "grid" : "spotlight";
     if (state.layout === "grid") state.pinned = null;
     applyLayout();
   });
+  el.kLog.addEventListener("click", () => setLog(!el.log.classList.contains("is-open")));
+  $("#log-close").addEventListener("click", () => setLog(false));
+  $("#log-clear").addEventListener("click", () => el.logList.replaceChildren());
+  el.scrim.addEventListener("click", () => setLog(false));
   document.addEventListener("click", event => {
     if (event.target.closest("[data-copy]")) copyInvite();
     if (state.audio && state.audio.state === "suspended") state.audio.resume().catch(() => {});
     for (const peer of state.peers.values()) if (peer.video.paused && peer.video.srcObject) peer.video.play().catch(() => {});
   });
   document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setLog(false);
     if (state.view !== "call" || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.closest("input, textarea, [contenteditable]")) return;
     const k = event.key.toLowerCase();
     if (k === "m") el.kMic.click();
     else if (k === "v") el.kCam.click();
+    else if (k === "s" && !el.kShare.hidden) el.kShare.click();
     else if (k === "l") el.kLayout.click();
+    else if (k === "g") el.kLog.click();
   });
   window.addEventListener("pagehide", () => { if (state.socket) state.socket.close(); });
 
