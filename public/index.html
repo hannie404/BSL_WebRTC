@@ -219,6 +219,16 @@ body[data-view="call"] .stage-wrap{display:block}
   .stage[data-count="5"]{grid-template-rows:repeat(3,minmax(0,1fr))}
   .stage[data-count="5"]>:nth-child(4){grid-column:span 1}
 }
+/* spotlight: one program monitor + a preview strip */
+.stage.is-spotlight{grid-template-columns:minmax(0,1fr) minmax(160px,22%);grid-template-rows:repeat(4,minmax(0,1fr))}
+.stage.is-spotlight>*{grid-column:2!important;grid-row:auto}
+.stage.is-spotlight>.is-featured{grid-column:1!important;grid-row:1/-1;order:-1}
+@media (max-width:760px) and (orientation:portrait){
+  .stage.is-spotlight{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr) 110px}
+  .stage.is-spotlight>*{grid-column:auto!important;grid-row:2}
+  .stage.is-spotlight>.is-featured{grid-column:1/-1!important;grid-row:1}
+}
+
 .tile{position:relative;margin:0;border-radius:var(--radius-tile);background:var(--monitor-2);overflow:hidden;border:1px solid var(--monitor-line);color:var(--monitor-ink);transition:border-color 160ms,box-shadow 160ms;container-type:size}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--monitor-2)}
 .tile.is-self video{transform:scaleX(-1)}
@@ -341,9 +351,11 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></symbol>
   <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M10 6h3.5a2 2 0 0 1 2 2v3.5l6-4.5v10M15.5 15.5V16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M3 3l18 18"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-spot" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><rect x="17.5" y="4" width="4" height="4.5" rx="1"/><rect x="17.5" y="9.75" width="4" height="4.5" rx="1"/><rect x="17.5" y="15.5" width="4" height="4.5" rx="1"/></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h6"/></symbol>
   <symbol id="i-leave" viewBox="0 0 24 24"><path d="M3.5 14.5c5.2-4.7 11.8-4.7 17 0l-2.3 2.6-3.4-1.7v-2.6a13 13 0 0 0-5.6 0v2.6l-3.4 1.7z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 4 4H6l4-4zM12 13v7"/></symbol>
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
@@ -469,6 +481,10 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="key" id="k-cam" type="button" aria-pressed="true" data-flip title="Camera (V)">
         <svg class="i on"><use href="#i-cam"/></svg><svg class="i off"><use href="#i-cam-off"/></svg><span>Camera</span><kbd>V</kbd>
       </button>
+      <span class="key-sep" aria-hidden="true"></span>
+      <button class="key" id="k-layout" type="button" aria-pressed="false" title="Spotlight layout (L)">
+        <svg class="i"><use href="#i-spot"/></svg><span>Spotlight</span><kbd>L</kbd>
+      </button>
     </div>
     <div class="dock-end">
       <button class="leave" id="leave" type="button"><svg class="i"><use href="#i-leave"/></svg><span>Leave</span></button>
@@ -487,6 +503,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     <div class="tile-top">
       <span class="chan"><i class="tally"></i><span class="chan-no"></span></span>
       <button class="tile-btn" type="button" data-act="fit" aria-pressed="false" aria-label="Fit video"><svg class="i"><use href="#i-fit"/></svg></button>
+      <button class="tile-btn" type="button" data-act="pin" aria-pressed="false" aria-label="Spotlight this person"><svg class="i"><use href="#i-pin"/></svg></button>
     </div>
     <figcaption class="lower">
       <span class="lower-name"><span class="muted-ic" title="Muted"><svg class="i"><use href="#i-mic-off"/></svg></span><b></b><span class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
@@ -531,7 +548,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     roomCount: $("#room-count"), roomSeats: $("#room-seats"), roomNote: $("#room-note"), inviteUrl: $("#invite-url"),
     seats: $("#seats"), stage: $("#stage"),
     roTime: $("#ro-time"), roSeats: $("#ro-seats"), roLinks: $("#ro-links"), roSignal: $("#ro-signal"), roSignalDot: $("#ro-signal-dot"), onairText: $("#onair-text"),
-    kMic: $("#k-mic"), kCam: $("#k-cam"), leave: $("#leave"),
+    kMic: $("#k-mic"), kCam: $("#k-cam"), kLayout: $("#k-layout"), leave: $("#leave"),
     meMark: $("#me-mark span"), meName: $("#me-name"), meSeat: $("#me-seat"),
     toasts: $("#toasts"), tileTpl: $("#tile-tpl"), standbyTpl: $("#standby-tpl"), theme: $("#theme")
   };
@@ -549,11 +566,15 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     local: null,          // MediaStream: mic + camera
     self: null,           // local tile record
     peers: new Map(),     // id -> peer record
+    layout: "grid",
+    pinned: null,         // "self" | peer id
+    featured: null,
     joinedAt: 0,
     signal: "idle",
     occupancy: [0, 0, 0, 0, 0],
     audio: null,          // AudioContext
-    meters: new Map()     // key -> { analyser, data, level, speaking, holdUntil }
+    meters: new Map(),    // key -> { analyser, data, level, speaking, holdUntil }
+    lastFeature: 0
   };
 
   /* ================= utilities ================= */
@@ -654,6 +675,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       }
       if (key === "self" && state.view === "lobby") paintVu(el.preVu, meter.level);
     }
+    if (state.view === "call") autoFeature(now);
     renderSeatsLive();
     requestAnimationFrame(meterLoop);
   }
@@ -819,10 +841,12 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const tile = el.tileTpl.content.firstElementChild.cloneNode(true);
     record.tile = tile;
     record.video = tile.querySelector("video");
+    tile.querySelector('[data-act="pin"]').addEventListener("click", () => togglePin(record.key));
     tile.querySelector('[data-act="fit"]').addEventListener("click", event => {
       const on = tile.classList.toggle("is-fit");
       event.currentTarget.setAttribute("aria-pressed", String(on));
     });
+    tile.addEventListener("dblclick", () => togglePin(record.key));
     return tile;
   }
   function paintTile(record, opts) {
@@ -876,11 +900,45 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     }
     stage.replaceChildren(...nodes);
     stage.dataset.count = String(nodes.length);
+    applyLayout();
     // re-attach streams after DOM moves (some browsers pause detached videos)
     for (const r of records) if (r.video && r.video.srcObject && r.video.paused) r.video.play().catch(() => {});
     renderSeats();
     renderReadouts();
   }
+  function applyLayout() {
+    const spotlight = state.layout === "spotlight" && state.peers.size > 0;
+    el.stage.classList.toggle("is-spotlight", spotlight);
+    const featuredKey = state.pinned != null ? state.pinned : state.featured;
+    const all = [state.self, ...state.peers.values()].filter(Boolean);
+    let featured = all.find(r => r.key === featuredKey);
+    if (!featured) featured = [...state.peers.values()][0] || state.self;
+    for (const r of all) {
+      r.tile.classList.toggle("is-featured", spotlight && r === featured);
+      const pin = r.tile.querySelector('[data-act="pin"]');
+      pin.setAttribute("aria-pressed", String(state.pinned === r.key));
+    }
+    el.kLayout.setAttribute("aria-pressed", String(state.layout === "spotlight"));
+  }
+  function togglePin(key) {
+    if (state.pinned === key) { state.pinned = null; }
+    else { state.pinned = key; state.layout = "spotlight"; }
+    applyLayout();
+  }
+  function autoFeature(now) {
+    if (state.layout !== "spotlight" || state.pinned != null || now - state.lastFeature < 1500) return;
+    let best = null, bestLevel = .14;
+    for (const peer of state.peers.values()) {
+      const meter = state.meters.get(peer.key);
+      if (meter && meter.speaking && meter.level > bestLevel) { best = peer.key; bestLevel = meter.level; }
+    }
+    if (best != null && best !== state.featured) {
+      state.featured = best;
+      state.lastFeature = now;
+      applyLayout();
+    }
+  }
+
   /* ================= seat rail + readouts ================= */
 
   function seatRecords() {
@@ -959,6 +1017,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     peer.pc = null;
     peer.stream.getTracks().forEach(t => t.stop());
     detachMeter(id);
+    if (state.pinned === id) state.pinned = null;
+    if (state.featured === id) state.featured = null;
     renderStage();
     return peer;
   }
@@ -1198,6 +1258,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     state.self = null;
     state.standby = null;
     state.myId = state.mySeat = null;
+    state.pinned = state.featured = null;
+    state.layout = "grid";
     state.view = "lobby";
     state.signal = message && /lost|reach|rejected/i.test(message) ? "lost" : "idle";
     el.body.dataset.view = "lobby";
@@ -1219,6 +1281,11 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   el.leave.addEventListener("click", () => { endCall(""); toast("You left the call", "info"); });
   el.kMic.addEventListener("click", () => setMic(!state.mic));
   el.kCam.addEventListener("click", () => setCam(!state.cam));
+  el.kLayout.addEventListener("click", () => {
+    state.layout = state.layout === "spotlight" ? "grid" : "spotlight";
+    if (state.layout === "grid") state.pinned = null;
+    applyLayout();
+  });
   document.addEventListener("click", event => {
     if (event.target.closest("[data-copy]")) copyInvite();
     if (state.audio && state.audio.state === "suspended") state.audio.resume().catch(() => {});
@@ -1230,6 +1297,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const k = event.key.toLowerCase();
     if (k === "m") el.kMic.click();
     else if (k === "v") el.kCam.click();
+    else if (k === "l") el.kLayout.click();
   });
   window.addEventListener("pagehide", () => { if (state.socket) state.socket.close(); });
 
