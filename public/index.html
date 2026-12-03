@@ -116,6 +116,7 @@ body[data-view="call"] .onair i{animation:blink 1.2s steps(2) infinite}
 .tally{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:0 0 auto;opacity:.7;transition:background-color 120ms,border-color 120ms,box-shadow 120ms}
 .is-taken .tally{opacity:1;background:var(--go);border-color:var(--go)}
 .is-linking .tally{background:var(--label);border-color:var(--label);animation:blink 1s steps(2) infinite}
+.is-live .tally{background:var(--brand);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 30%,transparent)}
 .is-you .tally{border-color:var(--bg)}
 
 /* ---------- lobby: the green room ---------- */
@@ -141,6 +142,10 @@ body[data-view="call"] .lobby{display:none}
 .safe i::after{left:0;bottom:0;border-right:0;border-top:0}
 .monitor-strip{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--monitor-2);color:var(--monitor-ink);border-top:1px solid var(--monitor-line);flex-wrap:wrap}
 .monitor-strip .grow{flex:1}
+.vu{display:grid;grid-auto-flow:column;gap:2px;align-items:end;height:16px}
+.vu i{width:4px;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:1px;height:100%;transition:background-color 60ms}
+.vu i.on{background:var(--go)}.vu i.on.hot{background:var(--label)}.vu i.on.peak{background:var(--brand)}
+.vu-label{font:600 var(--text-11)/1 var(--font-mono);letter-spacing:.1em;color:var(--monitor-muted);text-transform:uppercase}
 .toggle{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--radius-control);border:1px solid var(--monitor-line);background:rgba(255,255,255,.04);color:var(--monitor-ink);font-size:var(--text-13);font-weight:600;transition:background-color 160ms,border-color 160ms}
 .toggle:hover{border-color:rgba(255,255,255,.4)}
 .toggle[aria-pressed="false"]{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -218,16 +223,19 @@ body[data-view="call"] .stage-wrap{display:block}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--monitor-2)}
 .tile.is-self video{transform:scaleX(-1)}
 .tile.is-fit video{object-fit:contain}
+.tile.is-live{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
 .tile-off{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:var(--space-3);background:radial-gradient(120% 90% at 50% 40%,var(--monitor-2),var(--monitor));z-index:1}
 .tile.is-camoff .tile-off{display:grid}
 .mono-mark{display:grid;place-items:center;width:clamp(48px,26cqmin,120px);aspect-ratio:1;border:2px solid currentColor;border-radius:12px;font:italic 700 clamp(22px,12cqmin,56px)/1 var(--font-display);transform:skewX(var(--skew));color:var(--monitor-ink);background:rgba(255,255,255,.04);transition:box-shadow 120ms}
 .mono-mark span{transform:skewX(calc(-1 * var(--skew)))}
+.tile.is-live .mono-mark{box-shadow:0 0 0 calc(4px + var(--level,0) * 22px) color-mix(in srgb,var(--brand) 35%,transparent)}
 .tile-off small{font:600 var(--text-11)/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--monitor-muted)}
 .tile-top{position:absolute;left:10px;right:10px;top:10px;z-index:3;display:flex;align-items:center;gap:var(--space-2)}
 .chan{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;font:700 var(--text-11)/1 var(--font-mono);letter-spacing:.1em;background:rgba(0,0,0,.62);color:#fff;border-radius:4px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .chan .tally{border-color:#fff;opacity:1}
 .tile.is-linked .chan .tally{background:var(--go);border-color:var(--go)}
 .tile.is-linking .chan .tally{background:var(--label);border-color:var(--label);animation:blink 1s steps(2) infinite}
+.tile.is-live .chan .tally{background:var(--brand);border-color:var(--brand)}
 .tile-btn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:5px;background:rgba(0,0,0,.55);color:#fff;opacity:0;transition:opacity 160ms,background-color 160ms}
 .tile:hover .tile-btn,.tile-btn:focus-visible,.tile-btn[aria-pressed="true"]{opacity:1}
 .tile-btn[aria-pressed="true"]{background:var(--brand)}
@@ -242,6 +250,9 @@ body[data-view="call"] .stage-wrap{display:block}
 .muted-ic{display:none;color:var(--brand)}
 .tile.is-micoff .muted-ic{display:inline-flex}
 .muted-ic svg.i{width:16px;height:16px;stroke-width:2.2}
+.lower .vu{height:14px;margin-left:4px;color:#0E1317}
+.lower .vu i{width:3px}
+.tile.is-micoff .lower .vu{display:none}
 .tile-cover{position:absolute;inset:0;z-index:2;display:none;place-content:center;justify-items:center;gap:var(--space-3);background:rgba(5,7,10,.72);text-align:center;padding:var(--space-4)}
 .tile.is-linking .tile-cover,.tile.is-failed .tile-cover{display:grid}
 .tile.is-linking .tile-off,.tile.is-failed .tile-off{display:none}
@@ -396,6 +407,8 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
             <svg class="i on"><use href="#i-cam"/></svg><svg class="i off"><use href="#i-cam-off"/></svg><span>Camera</span>
           </button>
           <span class="grow"></span>
+          <span class="vu-label">Mic level</span>
+          <span class="vu" id="pre-vu" aria-hidden="true"></span>
         </div>
       </div>
 
@@ -476,7 +489,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="tile-btn" type="button" data-act="fit" aria-pressed="false" aria-label="Fit video"><svg class="i"><use href="#i-fit"/></svg></button>
     </div>
     <figcaption class="lower">
-      <span class="lower-name"><span class="muted-ic" title="Muted"><svg class="i"><use href="#i-mic-off"/></svg></span><b></b></span>
+      <span class="lower-name"><span class="muted-ic" title="Muted"><svg class="i"><use href="#i-mic-off"/></svg></span><b></b><span class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
       <span class="lower-role"><span></span></span>
     </figcaption>
   </figure>
@@ -513,7 +526,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   const el = {
     body: document.body,
     preview: $("#preview"), previewBars: $("#preview-bars"), previewTitle: $("#preview-title"), previewNote: $("#preview-note"), previewStart: $("#preview-start"),
-    preMic: $("#pre-mic"), preCam: $("#pre-cam"),
+    preMic: $("#pre-mic"), preCam: $("#pre-cam"), preVu: $("#pre-vu"),
     form: $("#join-form"), name: $("#name"), join: $("#join"), alert: $("#lobby-alert"), alertText: $("#lobby-alert-text"), fullStamp: $("#full-stamp"),
     roomCount: $("#room-count"), roomSeats: $("#room-seats"), roomNote: $("#room-note"), inviteUrl: $("#invite-url"),
     seats: $("#seats"), stage: $("#stage"),
@@ -538,7 +551,9 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     peers: new Map(),     // id -> peer record
     joinedAt: 0,
     signal: "idle",
-    occupancy: [0, 0, 0, 0, 0]
+    occupancy: [0, 0, 0, 0, 0],
+    audio: null,          // AudioContext
+    meters: new Map()     // key -> { analyser, data, level, speaking, holdUntil }
   };
 
   /* ================= utilities ================= */
@@ -581,6 +596,70 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     store.set(THEME_KEY, next);
   });
 
+  /* ================= audio meters ================= */
+
+  function audioContext() {
+    if (!state.audio) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      state.audio = new Ctx();
+    }
+    if (state.audio.state === "suspended") state.audio.resume().catch(() => {});
+    return state.audio;
+  }
+  function attachMeter(key, track) {
+    detachMeter(key);
+    const ctx = audioContext();
+    if (!ctx || !track) return;
+    try {
+      const source = ctx.createMediaStreamSource(new MediaStream([track]));
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      state.meters.set(key, { source, analyser, data: new Uint8Array(analyser.fftSize), level: 0, speaking: false, holdUntil: 0 });
+    } catch (error) { console.warn("meter", error); }
+  }
+  function detachMeter(key) {
+    const meter = state.meters.get(key);
+    if (!meter) return;
+    try { meter.source.disconnect(); } catch { /* already gone */ }
+    state.meters.delete(key);
+  }
+  function paintVu(container, level) {
+    const bars = container.children;
+    const lit = Math.round(level * bars.length * 1.15);
+    for (let i = 0; i < bars.length; i++) {
+      bars[i].classList.toggle("on", i < lit);
+      bars[i].classList.toggle("hot", i >= bars.length * .6);
+      bars[i].classList.toggle("peak", i >= bars.length * .85);
+    }
+  }
+  function meterLoop(now) {
+    for (const [key, meter] of state.meters) {
+      meter.analyser.getByteTimeDomainData(meter.data);
+      let sum = 0;
+      for (let i = 0; i < meter.data.length; i++) { const v = (meter.data[i] - 128) / 128; sum += v * v; }
+      const rms = Math.sqrt(sum / meter.data.length);
+      const muted = key === "self" ? !state.mic : (state.peers.get(key) || {}).mic === false;
+      const target = muted ? 0 : Math.min(1, rms * 5.5);
+      meter.level = target > meter.level ? target : meter.level * .86 + target * .14;
+      if (meter.level > .14) { meter.speaking = true; meter.holdUntil = now + 450; }
+      else if (now > meter.holdUntil) meter.speaking = false;
+
+      const tile = key === "self" ? state.self && state.self.tile : (state.peers.get(key) || {}).tile;
+      if (tile) {
+        tile.style.setProperty("--level", meter.level.toFixed(3));
+        tile.classList.toggle("is-live", meter.speaking);
+        paintVu(tile.querySelector(".lower .vu"), meter.level);
+      }
+      if (key === "self" && state.view === "lobby") paintVu(el.preVu, meter.level);
+    }
+    renderSeatsLive();
+    requestAnimationFrame(meterLoop);
+  }
+  for (let i = 0; i < 12; i++) el.preVu.append(document.createElement("i"));
+  requestAnimationFrame(meterLoop);
+
   /* ================= local media ================= */
 
   async function acquire(kind) {
@@ -612,7 +691,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (state.cam && !state.local.getVideoTracks().length) tasks.push(acquire("video"));
     else tasks.push(Promise.resolve(null));
     const [audio, video] = await Promise.all(tasks);
-    if (audio) { audio.enabled = state.mic; state.local.addTrack(audio); }
+    if (audio) { audio.enabled = state.mic; state.local.addTrack(audio); attachMeter("self", audio); }
     if (video) state.local.addTrack(video);
     if (state.cam && !state.local.getVideoTracks().length) state.cam = false;
     syncLocalControls();
@@ -625,6 +704,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   function stopLocal() {
     if (state.local) state.local.getTracks().forEach(t => t.stop());
     state.local = null;
+    detachMeter("self");
   }
 
   function showPreview() {
@@ -688,6 +768,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
 
   /* lobby controls */
   el.previewStart.addEventListener("click", async () => {
+    audioContext();
     el.previewStart.disabled = true;
     try { await ensureLocal(); }
     catch (error) { showAlert(error.message); }
@@ -831,6 +912,14 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     });
     el.seats.replaceChildren(...items);
   }
+  function renderSeatsLive() {
+    for (const li of el.seats.children) {
+      const key = li.dataset.key;
+      if (key == null) continue;
+      const meter = state.meters.get(key === "self" ? "self" : Number(key));
+      li.classList.toggle("is-live", Boolean(meter && meter.speaking));
+    }
+  }
   function renderReadouts() {
     const inCall = state.view === "call";
     const peers = [...state.peers.values()];
@@ -869,6 +958,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     if (peer.pc) { peer.pc.onicecandidate = peer.pc.ontrack = peer.pc.onconnectionstatechange = null; peer.pc.close(); }
     peer.pc = null;
     peer.stream.getTracks().forEach(t => t.stop());
+    detachMeter(id);
     renderStage();
     return peer;
   }
@@ -891,6 +981,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       peer.video.srcObject = null;
       peer.video.srcObject = peer.stream;
       peer.video.play().catch(() => toast("Tap anywhere to hear " + peer.name, "info"));
+      if (track.kind === "audio") attachMeter(peer.key, track);
       track.onmute = track.onunmute = () => updatePeerTile(peer);
       updatePeerTile(peer);
     };
@@ -1052,6 +1143,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const name = el.name.value.trim().replace(/\s+/g, " ").slice(0, 24);
     state.name = name;
     if (name) store.set(NAME_KEY, name);
+    audioContext();
     el.join.disabled = true;
     const session = ++state.session;
     try {
@@ -1112,6 +1204,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     el.stage.replaceChildren();
     syncLocalControls();
     showPreview();
+    paintVu(el.preVu, 0);
     el.join.disabled = false;
     renderReadouts();
     renderSeats();
@@ -1128,6 +1221,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
   el.kCam.addEventListener("click", () => setCam(!state.cam));
   document.addEventListener("click", event => {
     if (event.target.closest("[data-copy]")) copyInvite();
+    if (state.audio && state.audio.state === "suspended") state.audio.resume().catch(() => {});
     for (const peer of state.peers.values()) if (peer.video.paused && peer.video.srcObject) peer.video.play().catch(() => {});
   });
   document.addEventListener("keydown", event => {
