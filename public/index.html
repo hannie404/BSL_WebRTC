@@ -1906,6 +1906,7 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
     const peer = state.peers.get(id);
     if (!peer) return null;
     state.peers.delete(id);
+    clearTimeout(peer.watch);
     if (peer.pc) { peer.pc.onicecandidate = peer.pc.ontrack = peer.pc.onconnectionstatechange = null; peer.pc.close(); }
     peer.pc = null;
     peer.stream.getTracks().forEach(t => t.stop());
@@ -1945,6 +1946,18 @@ body[data-view="lobby"] .toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
       if (s === "failed" && peer.initiator && peer.restarts < 3) { peer.restarts++; pc.restartIce(); offer(peer, true); }
       updatePeerTile(peer); renderSeats(); renderReadouts();
     };
+    // watchdog: a link that hasn't come up after 12 s gets an ICE restart (the offerer drives it, up to 3 times)
+    clearTimeout(peer.watch);
+    peer.watch = setTimeout(function check() {
+      if (peer.pc !== pc || pc.connectionState === "connected" || pc.connectionState === "closed") return;
+      if (peer.initiator && peer.restarts < 3 && pc.signalingState === "stable") {
+        peer.restarts++;
+        log("sys", "link seat " + peer.seat + " stalled (" + pc.connectionState + ") → ICE restart " + peer.restarts + "/3");
+        pc.restartIce();
+        offer(peer, true).catch(error => log("err", error.message));
+      }
+      peer.watch = setTimeout(check, 12000);
+    }, 12000);
     if (initiator) {
       for (const kind of ["audio", "video"]) {
         const track = outgoing(kind);
